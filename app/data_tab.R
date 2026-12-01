@@ -17,8 +17,8 @@ render_num_dt <- function(df) {
   dt <- DT::datatable(
     df, rownames = FALSE,
     selection = "none",
-    options = list(dom = "t", paging = FALSE, ordering = FALSE,
-                   scrollY = "300px", scrollCollapse = TRUE,
+    filter = "top",
+    options = list(dom = "t", paging = FALSE, ordering = TRUE,
                    columnDefs = list(
                      list(className = "dt-right", targets = num_cols),
                      list(className = "dt-left",  targets = text_cols)))
@@ -56,7 +56,7 @@ data_Server <- function(id, ct, time_series_data, var_label) {
     state_data <- reactive(time_series_data() |> clean_table())
     
     output$town_table <- DT::renderDT(render_num_dt(town_data()))
-
+    
     output$download_map_data <- downloadHandler(
       filename = function() {paste0(gsub(" ", "_", var_label()), ".csv")},
        content = function(file) {
