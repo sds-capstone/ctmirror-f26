@@ -27,3 +27,4 @@ nicoletestapp/
 
 # Website api key
 census_key.R
+app/rsconnect/
