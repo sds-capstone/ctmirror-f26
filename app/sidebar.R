@@ -27,9 +27,10 @@ beat_defaults <- c(
 
 # What the sidebar is doing on each tab (keys are the nav_panel values in app.R)
 tab_notes <- c(
-  home = "These selections drive the map and the statewide trend.",
-  find_variables = "Variables you fetch here are added to the list below and selected for you.",
-  data = "The tables on this tab show the selection below."
+  home = "These dropdown selections drive the map and the statewide trend.",
+  comparative_time_series = "These dropdown selections drive the comparative time series.",
+  find_variables = "Variables you fetch here are added to the dropdowns below and automatically selected.",
+  data = "The tables on this tab are filtered by your selection in the dropdowns below."
 )
 
 sidebar_ui <- function(id) {
