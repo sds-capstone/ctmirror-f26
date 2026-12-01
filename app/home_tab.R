@@ -16,8 +16,24 @@ home_ui <- function(id) {
   )
 }
 
+advanced_ui <- function(id, acs5_ts) {
+  ns <- NS(id)
+  tagList(
+    selectizeInput(
+      ns("geos"), "Select towns",
+    choices  = unique(acs5_ts$geo_name),
+    selected = c("United States ", "Connecticut ", "Hartford "),
+    multiple = TRUE,
+    width    = "100%",
+    options  = list(plugins = list("remove_button"),
+                    placeholder = "Type to search...")
+    ),
+    plotlyOutput(ns("multi"))
+  )
+}
+
 # sel: the selection returned by sidebar_server() (tbl, picks, percent_of)
-home_server <- function(id, acs5, acs1, sel) {
+home_server <- function(id, acs5, acs1, acs5_ts, sel) {
 
   towns <- reactive({acs5() |>
     sf::st_drop_geometry() |>
@@ -129,6 +145,28 @@ home_server <- function(id, acs5, acs1, sel) {
         mutate(tooltip = paste0(year, ": ", format_value(value)))
     })
 
+    default_geos <- c("United States", "Connecticut", "Hartford")
+    observe({
+      geos <- sort(unique(trimws(acs5_ts$geo_name)))
+      updateSelectizeInput(session, "geos",
+                           choices  = geos,
+                           selected = intersect(default_geos, geos),
+                           server   = TRUE)
+    })
+
+    multi_ts <- reactive({
+      
+      filtered <- acs5_ts |> 
+        mutate(geo_name = trimws(geo_name))|>
+        filter(geo_name %in% input$geos)
+      
+      summarise_codes(data = filtered, group = c("geo_name", "year")) |>
+        filter(is.finite(value)) |>
+        mutate(tooltip = paste0(year, ": ", format_value(value)))
+    })
+
+
+
     # Map (same as the main Home map; hover also shows the count for percents)
     output$map <- renderLeaflet({
       d <- ct()
@@ -183,6 +221,19 @@ home_server <- function(id, acs5, acs1, sel) {
         "for every town in Connecticut. However, these estimates are less current than 1-year ACS data.",
       
       )
+    })
+
+    # Output: comparative time series
+    output$multi <- renderPlotly({
+      validate(need(nrow(multi_ts()) > 0, "No 5-year data for this selection."))
+      g <- suppressWarnings(ggplot(multi_ts(), aes(x = year, y = value)) +
+        geom_line(aes(color = geo_name), linewidth = 0.8) + 
+        geom_point(aes(text = tooltip)) +
+        theme_minimal() +
+        labs(title = paste0(var_label()), x = "Year", y = NULL, color = "Location") +
+        scale_y_continuous(labels = \(x) format_value(x), limits = c(0, NA))
+      )
+      plotly::ggplotly(g, tooltip = "text")
     })
 
     # Wording follows the selected variable (ad hoc variables may lack 1-year data)
