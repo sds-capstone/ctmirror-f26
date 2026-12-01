@@ -114,7 +114,7 @@ find_variables_server <- function(id, glossary, vars) {
         }
 
         # ACS 1-year call
-        years <- setdiff(2005:2024, 2020) # need to eventually be dynamic
+        years <- setdiff(2005:format(Sys.time(), "%Y"), 2020) # dynamic end year based on system time, skipping 2020
         step <- 0.85 / length(years) # step length for progress bar incrementation!
 
         result2 <- lapply(years, function(x) {
