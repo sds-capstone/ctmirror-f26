@@ -1,5 +1,5 @@
 ---
-title: Connecticut Mirror Data Dashboard
+title: "Reflecting Reality: Census Data for the Connecticut Mirror"
 author:
   - name: Nicole Choi 
     corresponding: true
