@@ -12,7 +12,7 @@ find_variables_ui <- function(id) {
   )
 }
 
-find_variables_server <- function(id, glossary, vars) {
+find_variables_server <- function(id, glossary, vars, census_key) {
   moduleServer(id, function(input, output, session) {
 
     # Dictionary to join raw data output from API calls. Identical to workflow in get_data
@@ -89,7 +89,8 @@ find_variables_server <- function(id, glossary, vars) {
             year = 2024,
             output = "tidy",
             geometry = FALSE,
-            survey = "acs5"
+            survey = "acs5",
+            key = census_key
           ),
           error = function(e) {
             message("Skipping ", i, ": ", conditionMessage(e))
@@ -128,7 +129,8 @@ find_variables_server <- function(id, glossary, vars) {
               summary_var = paste0(i, "_001"),
               survey = "acs1",
               geometry = FALSE,
-              year = x
+              year = x,
+              key = census_key
             ),
             error = function(e) {
               message("Skipping ", x, ": ", conditionMessage(e))

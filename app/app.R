@@ -15,6 +15,7 @@ source("sidebar.R")
 source("home_tab.R")
 source("data_tab.R")
 source("find_variables_tab.R")
+source("census_key.R") # you will need to define your API key in this separate R file 
 
 glossary <- read_excel("acs5_2024_variables.xlsx", sheet = "Variable Coding")
 acs5 <- readRDS("data/acs5.rds")
@@ -122,7 +123,7 @@ server <- function(input, output, session) {
   new_table <- reactiveVal(NULL)
 
   # Save ad_hoc API call from the find variables module
-  ad_hoc <- find_variables_server("find_variables", glossary, vars)
+  ad_hoc <- find_variables_server("find_variables", glossary, vars, census_key)
 
   # Merge any user inputted ad hoc row with the cached data frames
   observeEvent(ad_hoc(), {

@@ -24,3 +24,6 @@ README_files/*
 
 # Nicole's test app
 nicoletestapp/
+
+# Website api key
+census_key.R
