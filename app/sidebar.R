@@ -36,7 +36,7 @@ tab_notes <- c(
 sidebar_ui <- function(id) {
   ns <- NS(id)
   tagList(
-    h4("Select & Search Variables"),
+    h4("Select Variables"),
     tags$div(                        # DO NOT REMOVE THIS EMPTY DIV - fixes the Shiny client error "Unable to find selectize-plugin-a11y plugin"
       style = "display:none;",       # Forces Selectize dependencies/plugins to load up front rather than dynamically
       selectizeInput("selectize_preload", label = NULL, choices = NULL)
