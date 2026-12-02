@@ -55,11 +55,11 @@ sidebar_ui <- function(id) {
     # Beat starts with "All beats" already selected so the app never opens on a blank beat.
     shinyWidgets::pickerInput(
       ns("beat"), "Beat",
-      choices = "All beats", selected = "All beats",
+      choices = "All Beats", selected = "All Beats",
       width = "100%",
       options = shinyWidgets::pickerOptions(
         liveSearch = TRUE,
-        liveSearchPlaceholder = "Search beats...",
+        liveSearchPlaceholder = "Search Beats...",
         liveSearchNormalize = TRUE,
         container = "body",
         size = 10
@@ -120,13 +120,13 @@ sidebar_server <- function(id, acs5, active_tab = reactive(NULL), jump_to = reac
     observeEvent(tables(), {
       current <- isolate(input$beat)
       in_current <- isTruthy(current) &&
-        (current == "All beats" || isTRUE(target() %in% tables()$table[tables()$beat == current]))
+        (current == "All Beats" || isTRUE(target() %in% tables()$table[tables()$beat == current]))
       shinyWidgets::updatePickerInput(
         session, "beat",
-        choices  = c("All beats", sort(unique(tables()$beat))),
+        choices  = c("All Beats", sort(unique(tables()$beat))),
         # Move to All beats only when nothing valid is selected yet, or when a fetched
         # variable is waiting that isn't in the user's beat; otherwise keep the user's beat
-        selected = if (!isTruthy(current) || (!is.null(target()) && !in_current)) "All beats" else current
+        selected = if (!isTruthy(current) || (!is.null(target()) && !in_current)) "All Beats" else current
       )
     }, priority = 5)
 
@@ -134,7 +134,7 @@ sidebar_server <- function(id, acs5, active_tab = reactive(NULL), jump_to = reac
     observeEvent(list(input$beat, tables()), {
       req(input$beat)
       d <- tables()
-      if (input$beat != "All beats") d <- d[d$beat == input$beat, ]
+      if (input$beat != "All Beats") d <- d[d$beat == input$beat, ]
       d <- distinct(d, table, concept)
       current <- isolate(input$table)
 
