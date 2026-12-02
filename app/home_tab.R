@@ -173,7 +173,6 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       pal <- colorNumeric(palette = "magma", domain = d$value)
       pal_reverse <- colorNumeric(palette = "magma", domain = d$value, reverse = TRUE)
       labels <- paste0(d$town, ": ", format_value(d$value),
-                                              # FIX (NA): skip the "(x of y)" part when the denominator is missing
                        if (shows_percent()) if_else(is.finite(d$denom),
                                                     paste0(" (", comma(d$count), " of ", comma(d$denom), ")"), ""))
       labels[is.na(d$value)] <- paste0(d$town[is.na(d$value)], ": no data")
