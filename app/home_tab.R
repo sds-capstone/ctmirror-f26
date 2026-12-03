@@ -16,8 +16,24 @@ home_ui <- function(id) {
   )
 }
 
+advanced_ui <- function(id, acs5_ts) {
+  ns <- NS(id)
+  tagList(
+    selectizeInput(
+      ns("geos"), "Select towns",
+    choices  = unique(acs5_ts$geo_name),
+    selected = c("United States ", "Connecticut ", "Hartford "),
+    multiple = TRUE,
+    width    = "100%",
+    options  = list(plugins = list("remove_button"),
+                    placeholder = "Type to search...")
+    ),
+    plotlyOutput(ns("multi"))
+  )
+}
+
 # sel: the selection returned by sidebar_server() (tbl, picks, percent_of)
-home_server <- function(id, acs5, acs1, sel) {
+home_server <- function(id, acs5, acs1, acs5_ts, sel) {
 
   towns <- reactive({acs5() |>
     sf::st_drop_geometry() |>
@@ -86,8 +102,8 @@ home_server <- function(id, acs5, acs1, sel) {
       d <- data |>
         filter(variable %in% codes) |>
         group_by(across(all_of(group))) |>
-        summarise(count = sum(estimate), pct = sum(pct), .groups = "drop") |>
-        mutate(denom = count / pct * 100)
+        summarise(count = sum(estimate), pct = sum(pct), denom = if ("summary_est" %in% names(data)) first(summary_est) else count / pct * 100,
+                  .groups = "drop")
       if (sel$percent_of() != "table") {
         denom_codes <- matching_codes(skip = sel$percent_of())
         denoms <- data |>
@@ -129,13 +145,36 @@ home_server <- function(id, acs5, acs1, sel) {
         mutate(tooltip = paste0(year, ": ", format_value(value)))
     })
 
+    default_geos <- c("United States", "Connecticut", "Hartford")
+    observe({
+      geos <- sort(unique(trimws(acs5_ts$geo_name)))
+      updateSelectizeInput(session, "geos",
+                           choices  = geos,
+                           selected = intersect(default_geos, geos),
+                           server   = TRUE)
+    })
+
+    multi_ts <- reactive({
+      
+      filtered <- acs5_ts |> 
+        mutate(geo_name = trimws(geo_name))|>
+        filter(geo_name %in% input$geos)
+      
+      summarise_codes(data = filtered, group = c("geo_name", "year")) |>
+        filter(is.finite(value)) |>
+        mutate(tooltip = paste0(year, ": ", format_value(value)))
+    })
+
+
+
     # Map (same as the main Home map; hover also shows the count for percents)
     output$map <- renderLeaflet({
       d <- ct()
       pal <- colorNumeric(palette = "magma", domain = d$value)
       pal_reverse <- colorNumeric(palette = "magma", domain = d$value, reverse = TRUE)
       labels <- paste0(d$town, ": ", format_value(d$value),
-                       if (shows_percent()) paste0(" (", comma(d$count), " of ", comma(d$denom), ")"))
+                       if (shows_percent()) if_else(is.finite(d$denom),
+                                                    paste0(" (", comma(d$count), " of ", comma(d$denom), ")"), ""))
       labels[is.na(d$value)] <- paste0(d$town[is.na(d$value)], ": no data")
       leaflet() |>
         addProviderTiles(providers$OpenStreetMap) |>
@@ -185,6 +224,19 @@ home_server <- function(id, acs5, acs1, sel) {
       )
     })
 
+    # Output: comparative time series
+    output$multi <- renderPlotly({
+      validate(need(nrow(multi_ts()) > 0, "No 5-year data for this selection."))
+      g <- suppressWarnings(ggplot(multi_ts(), aes(x = year, y = value)) +
+        geom_line(aes(color = geo_name), linewidth = 0.8) + 
+        geom_point(aes(text = tooltip)) +
+        theme_minimal() +
+        labs(title = paste0(var_label()), x = "Year", y = NULL, color = "Location") +
+        scale_y_continuous(labels = \(x) format_value(x), limits = c(0, NA))
+      )
+      plotly::ggplotly(g, tooltip = "text")
+    })
+
     # Wording follows the selected variable (ad hoc variables may lack 1-year data)
     output$trend_caption <- renderUI({
       table_id <- sel$tbl()$id
@@ -213,6 +265,6 @@ home_server <- function(id, acs5, acs1, sel) {
       tags$p(class = "text-muted small mt-2", text)
     })
 
-    list(ct = ct, time_series_data = time_series_data, var_label = var_label)
+    list(ct = ct, time_series_data = time_series_data, multi_ts = multi_ts, var_label = var_label)
   })
 }

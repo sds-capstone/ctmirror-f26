@@ -27,15 +27,16 @@ beat_defaults <- c(
 
 # What the sidebar is doing on each tab (keys are the nav_panel values in app.R)
 tab_notes <- c(
-  home = "These selections drive the map and the statewide trend.",
-  find_variables = "Variables you fetch here are added to the list below and selected for you.",
-  data = "The tables on this tab show the selection below."
+  home = "These dropdown selections drive the map and the statewide trend.",
+  comparative_time_series = "These dropdown selections drive the comparative time series.",
+  find_variables = "Variables you fetch here are added to the dropdowns below and automatically selected.",
+  data = "The tables on this tab are filtered by your selection in the dropdowns below."
 )
 
 sidebar_ui <- function(id) {
   ns <- NS(id)
   tagList(
-    h4("Select & Search Variables"),
+    h4("Select Variables"),
     tags$div(                        # DO NOT REMOVE THIS EMPTY DIV - fixes the Shiny client error "Unable to find selectize-plugin-a11y plugin"
       style = "display:none;",       # Forces Selectize dependencies/plugins to load up front rather than dynamically
       selectizeInput("selectize_preload", label = NULL, choices = NULL)
@@ -54,11 +55,11 @@ sidebar_ui <- function(id) {
     # Beat starts with "All beats" already selected so the app never opens on a blank beat.
     shinyWidgets::pickerInput(
       ns("beat"), "Beat",
-      choices = "All beats", selected = "All beats",
+      choices = "All Beats", selected = "All Beats",
       width = "100%",
       options = shinyWidgets::pickerOptions(
         liveSearch = TRUE,
-        liveSearchPlaceholder = "Search beats...",
+        liveSearchPlaceholder = "Search Beats...",
         liveSearchNormalize = TRUE,
         container = "body",
         size = 10
@@ -119,13 +120,13 @@ sidebar_server <- function(id, acs5, active_tab = reactive(NULL), jump_to = reac
     observeEvent(tables(), {
       current <- isolate(input$beat)
       in_current <- isTruthy(current) &&
-        (current == "All beats" || isTRUE(target() %in% tables()$table[tables()$beat == current]))
+        (current == "All Beats" || isTRUE(target() %in% tables()$table[tables()$beat == current]))
       shinyWidgets::updatePickerInput(
         session, "beat",
-        choices  = c("All beats", sort(unique(tables()$beat))),
+        choices  = c("All Beats", sort(unique(tables()$beat))),
         # Move to All beats only when nothing valid is selected yet, or when a fetched
         # variable is waiting that isn't in the user's beat; otherwise keep the user's beat
-        selected = if (!isTruthy(current) || (!is.null(target()) && !in_current)) "All beats" else current
+        selected = if (!isTruthy(current) || (!is.null(target()) && !in_current)) "All Beats" else current
       )
     }, priority = 5)
 
@@ -133,7 +134,7 @@ sidebar_server <- function(id, acs5, active_tab = reactive(NULL), jump_to = reac
     observeEvent(list(input$beat, tables()), {
       req(input$beat)
       d <- tables()
-      if (input$beat != "All beats") d <- d[d$beat == input$beat, ]
+      if (input$beat != "All Beats") d <- d[d$beat == input$beat, ]
       d <- distinct(d, table, concept)
       current <- isolate(input$table)
 

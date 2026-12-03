@@ -15,11 +15,13 @@ source("sidebar.R")
 source("home_tab.R")
 source("data_tab.R")
 source("find_variables_tab.R")
+source("about_tab.R")
 source("census_key.R") # you will need to define your API key in this separate R file 
 
 glossary <- read_excel("acs5_2024_variables.xlsx", sheet = "Variable Coding")
 acs5 <- readRDS("data/acs5.rds")
 acs1 <- readRDS("data/acs1.rds")
+acs5_ts <- readRDS("data/acs5_ts.rds")
 options(tigris_use_cache = TRUE)
 
 # Brand tokens: estimated from logo and CT Mirror website
@@ -99,7 +101,7 @@ ui <- page_sidebar(
     id = "tabs",
     nav_panel("Home", value = "home", home_ui("home")),
     nav_panel(
-      "Advanced", value = "advanced", "Coming soon!"
+      "Comparative Time Series", value = "advanced", advanced_ui("home", acs5_ts)
     ),
     nav_panel(
       "Find Variables", value = "find_variables",
@@ -108,6 +110,9 @@ ui <- page_sidebar(
     nav_panel(
       "Data", value = "data",
       data_UI("data")
+    ),
+    nav_panel(
+      "About", value = "about", about_ui("about")
     )
   )
 )
@@ -151,8 +156,8 @@ server <- function(input, output, session) {
   selection <- sidebar_server("sidebar", acs5 = main_acs5,
                               active_tab = reactive(input$tabs), jump_to = new_table)
 
-  dfs <- home_server("home", acs5 = main_acs5, acs1 = main_acs1, sel = selection)
-  data_Server("data", ct = dfs$ct, time_series_data = dfs$time_series_data, dfs$var_label)
+  dfs <- home_server("home", acs5 = main_acs5, acs1 = main_acs1, acs5_ts = acs5_ts, sel = selection)
+  data_Server("data", ct = dfs$ct, time_series_data = dfs$time_series_data, multi_ts = dfs$multi_ts, dfs$var_label)
 
 }
 

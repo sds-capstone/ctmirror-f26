@@ -26,7 +26,7 @@ find_variables_server <- function(id, glossary, vars, census_key) {
       rename(code = "name", variable = "concept") |>
       select(-label) |>
       mutate(
-        beat = factor(beat),
+        beat = as.character(beat),
         `high priority` = factor(`high priority`)
       )
 
