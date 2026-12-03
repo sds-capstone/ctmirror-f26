@@ -15,6 +15,7 @@ source("sidebar.R")
 source("home_tab.R")
 source("data_tab.R")
 source("find_variables_tab.R")
+source("about_tab.R")
 
 glossary <- read_excel("acs5_2024_variables.xlsx", sheet = "Variable Coding")
 acs5 <- readRDS("data/acs5.rds")
@@ -108,6 +109,9 @@ ui <- page_sidebar(
     nav_panel(
       "Data", value = "data",
       data_UI("data")
+    ),
+    nav_panel(
+      "About", value = "about", about_ui("about")
     )
   )
 )
@@ -152,7 +156,7 @@ server <- function(input, output, session) {
                               active_tab = reactive(input$tabs), jump_to = new_table)
 
   dfs <- home_server("home", acs5 = main_acs5, acs1 = main_acs1, acs5_ts = acs5_ts, sel = selection)
-  data_Server("data", ct = dfs$ct, time_series_data = dfs$time_series_data, dfs$var_label)
+  data_Server("data", ct = dfs$ct, time_series_data = dfs$time_series_data, multi_ts = dfs$multi_ts, dfs$var_label)
 
 }
 

@@ -265,6 +265,6 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       tags$p(class = "text-muted small mt-2", text)
     })
 
-    list(ct = ct, time_series_data = time_series_data, var_label = var_label)
+    list(ct = ct, time_series_data = time_series_data, multi_ts = multi_ts, var_label = var_label)
   })
 }
