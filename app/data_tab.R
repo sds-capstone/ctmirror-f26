@@ -2,11 +2,12 @@
 
 clean_table <- function(d) {
   d <- d |>
-    select(-any_of(c("value", "tooltip"))) |>
-    rename(any_of(c(Year = "year", Town = "town", Estimate = "count",
-                    Percent = "pct", `Out of` = "denom"))) |>
+    select(-any_of(c("value", "tooltip", "count_moe", "denom_moe", "pct_moe", "moe"))) |>
+    rename(any_of(c(Year = "year", Town = "town", Estimate = "count", `Upper MOE`= "upper", 
+                    `Lower MOE` = "lower", Percent = "pct", `Out of` = "denom"))) |>
     drop_na()
   if (all(d$Percent == 100)) d <- select(d, -Percent, -`Out of`)
+  if ("Percent" %in% names(d)) d <- d |> mutate(`Lower MOE` = round(`Lower MOE`,2), `Upper MOE` = round(`Upper MOE`, 2))
   d
 }
 
