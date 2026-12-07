@@ -96,35 +96,60 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       else comma(x)
     }
 
+    # Functions for getting sums and proportions of MOE - https://www.census.gov/content/dam/Census/library/publications/2018/acs/acs_general_handbook_2018_ch08.pdf
+    moe_sum <- function(x) sqrt(sum(x^2))
+    moe_prop <- function(num, den, moe_num, moe_den) {
+      p <- num / den
+      radicand <- moe_num^2 - p^2 * moe_den^2
+      radicand <- ifelse(!is.na(radicand) & radicand < 0,
+                        moe_num^2 + p^2 * moe_den^2, 
+                        radicand)
+      sqrt(radicand) / den * 100
+    }
+    
     # Adds up towns or acs1 by `group` ("GEOID" or "year"): count, pct and its denominator
     summarise_codes <- function(data, group) {
       codes <- codes()
       d <- data |>
         filter(variable %in% codes) |>
         group_by(across(all_of(group))) |>
-        summarise(count = sum(estimate), pct = sum(pct), denom = if ("summary_est" %in% names(data)) first(summary_est) else count / pct * 100,
-                  .groups = "drop")
+        summarise(
+          count = sum(estimate), 
+          count_moe = moe_sum(moe),
+          pct = sum(pct), 
+          denom = if ("summary_est" %in% names(data)) first(summary_est) else count / pct * 100,
+          denom_moe = if ("summary_moe" %in% names(data)) coalesce(first(summary_moe),0) else NA_real_, #changes NA-->0
+          .groups = "drop")
+      
       if (sel$percent_of() != "table") {
         denom_codes <- matching_codes(skip = sel$percent_of())
         denoms <- data |>
           filter(variable %in% denom_codes) |>
           group_by(across(all_of(group))) |>
-          summarise(denom = sum(estimate), .groups = "drop")
+          summarise(denom = sum(estimate), denom_moe = moe_sum(moe), .groups = "drop")
         d <- d |>
-          select(-denom) |>
+          select(-denom, -denom_moe) |>
           left_join(denoms, by = group) |>
           mutate(pct = count / denom * 100)
       }
+
       if (sel$tbl()$of_parent) {
         parent_code <- parent_code()
         d <- data |>
           filter(variable == parent_code) |>
           group_by(across(all_of(group))) |>
-          summarise(denom = sum(estimate), .groups = "drop") |>
-          right_join(select(d, -denom), by = group) |>
+          summarise(denom = sum(estimate), denom_moe = moe_sum(moe), .groups = "drop") |>
+          right_join(select(d, -denom, -denom_moe), by = group) |>
           mutate(pct = count / denom * 100)
       }
-      mutate(d, value = if (shows_percent()) pct else count)
+      d |>
+        mutate(
+          pct_moe = moe_prop(count, denom, count_moe, denom_moe),
+          value = if (shows_percent()) pct else count,
+          moe = if (shows_percent()) pct_moe else count_moe,
+          lower = value - moe,
+          upper = value + moe
+        )
     }
 
     var_label <- reactive({
@@ -206,9 +231,10 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       validate(need(nrow(d) > 0, "No 1-year data for this selection."))
       g <- suppressWarnings(ggplot(d, aes(x = year, y = value)) +
         geom_line(linewidth = 0.8) +
+        geom_ribbon(aes(ymin = lower, ymax = upper), fill = "grey", alpha = 0.2) +
         geom_point(aes(text = tooltip)) +
         theme_minimal() +
-        labs(title = paste0("Statewide Summary: ", var_label()), x = "Year", y = NULL) +
+        labs(title = paste0("CT Over Time: ", var_label()), x = "Year", y = NULL) +
         scale_y_continuous(labels = \(x) format_value(x), limits = c(0, NA)))
       plotly::ggplotly(g, tooltip = "text")
     })
@@ -228,12 +254,16 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
     output$multi <- renderPlotly({
       validate(need(nrow(multi_ts()) > 0, "No 5-year data for this selection."))
       g <- suppressWarnings(ggplot(multi_ts(), aes(x = year, y = value)) +
-        geom_line(aes(color = geo_name), linewidth = 0.8) + 
+        geom_ribbon(aes(ymin = lower, ymax = upper, group = geo_name, fill = geo_name), alpha = 0.2) +
+        geom_line(aes(color = geo_name, group = geo_name), linewidth = 0.8) + 
         geom_point(aes(text = tooltip)) +
+        guides(fill = "none") + # need for getting rid of legend bug
         theme_minimal() +
-        labs(title = paste0(var_label()), x = "Year", y = NULL, color = "Location") +
+        labs(title = paste0(var_label()), x = "Year", y = NULL, color = "Location", fill = "Location") +
         scale_y_continuous(labels = \(x) format_value(x), limits = c(0, NA))
       )
+
+      plotly::ggplotly(g, tooltip = "text")
       plotly::ggplotly(g, tooltip = "text")
     })
 
