@@ -4,6 +4,28 @@
 # Switching tabs never resets it, and changes made on other tabs (e.g. fetching a variable
 # on Find variables) update it without throwing away the user's picks.
 
+# DEFAULTS: the opening view of every variable. Filters on the variable's main dim, or the first one that isn't Sex or Age.
+# Within that dim, pick the first value that isn't a "not" group
+age_value <- regex("^(under )?\\d+( (to|and) \\d+)? years( and over| old)?$", ignore_case = TRUE)
+negation  <- regex("^(no|not|none|without)\\b|^non|\\b(did not|does not|do not)\\b", ignore_case = TRUE)
+
+is_sex_or_age <- function(name, values) {
+  str_detect(name, "^(Sex|Age)\\b") ||
+    all(values %in% c("Male", "Female")) ||
+    mean(str_detect(values, age_value)) > 0.5
+}
+
+# t: the tbl() list. Returns list(dim = "dim3", value = "Veteran"), or NULL for no default
+default_pick <- function(t) {
+  if (!t$additive || length(t$dims) == 0) return(NULL)
+  dims <- names(t$dims)
+  values <- map(set_names(dims), \(d) unique(na.omit(t$leaves[[d]])))
+  main <- dims[!map_lgl(dims, \(d) is_sex_or_age(t$dims[[d]], values[[d]]))]
+  d <- c(main, dims)[1]
+  v <- values[[d]]
+  list(dim = d, value = c(v[!str_detect(v, negation)], v)[1])
+}
+
 # Medians, indexes etc. can't be added up: show one line at a time instead
 not_additive <- "\\b(median|mean|average|per capita|aggregate|gini|index)\\b"
 # Lines overlap or leave people out, so they can't be added up either. Each line is shown
@@ -178,11 +200,12 @@ sidebar_server <- function(id, acs5, active_tab = reactive(NULL), jump_to = reac
 
     output$filters_ui <- renderUI({
       t <- tbl()
+      start <- default_pick(t)   
       map(names(t$dims), \(d) {
         values <- unique(na.omit(t$leaves[[d]]))
         if (t$additive) {
           selectizeInput(ns(filter_id(d)), t$dims[[d]], choices = values, multiple = TRUE,
-                         selected = if (d == names(t$dims)[1]) values[1],
+                         selected = if (identical(d, start$dim)) start$value,
                          options = list(placeholder = "All", plugins = list("remove_button")))
         } else {
           selectInput(ns(filter_id(d)), t$dims[[d]], choices = c("All", values))
