@@ -39,7 +39,7 @@ data_UI <- function(id) {
     card(card_header("Statewide Data for Time Series"),
          p("Each row represents a year for all of Connecticut from the ACS 1-year estimates. There is no 2020 release."), DT::DTOutput(outputId = NS(id, "time_series"))),
     downloadButton(outputId = NS(id, "download_time_series"), label = "Download Data"),
-    card(card_header("Town/State/Country Data for Comparative Time Series"), 
+    card(card_header("Town/State/Country Data for Compare Towns"), 
       p("Each row represents a 5-year estimate for a selected location."), DT::DTOutput(outputId = NS(id, "multi_ts"))),
     downloadButton(outputId = NS(id, "download_multi_ts"), label = "Download Data"),
   )
@@ -78,7 +78,7 @@ data_Server <- function(id, ct, time_series_data, multi_ts, var_label) {
 
     output$multi_ts <- DT::renderDT(render_num_dt(multi_data()))
     output$download_multi_ts <- downloadHandler(
-      filename = function() {paste0(gsub(" ", "_", var_label()), "_Comparative_Time_Series_", yr_range()$min, "-", yr_range()$max, ".csv")},
+      filename = function() {paste0(gsub(" ", "_", var_label()), "_Compare_Towns_", yr_range()$min, "-", yr_range()$max, ".csv")},
        content = function(file) {
          write.csv(multi_data(), file, row.names = FALSE)}
      ) 

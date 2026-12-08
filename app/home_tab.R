@@ -19,6 +19,11 @@ home_ui <- function(id) {
 advanced_ui <- function(id, acs5_ts) {
   ns <- NS(id)
   tagList(
+    tags$p(
+      class = "lead",
+      style = "font-size: 1rem; margin: 12px 0;",
+      "Compare towns, Connecticut and the U.S. on one measure across years."
+    ),
     selectizeInput(
       ns("geos"), "Select towns",
     choices  = unique(acs5_ts$geo_name),

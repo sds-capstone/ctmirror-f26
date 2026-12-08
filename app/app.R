@@ -100,7 +100,7 @@ ui <- page_sidebar(
     id = "tabs",
     nav_panel("Home", value = "home", home_ui("home")),
     nav_panel(
-      "Comparative Time Series", value = "advanced", advanced_ui("home", acs5_ts)
+      "Compare Towns", value = "compare_towns", advanced_ui("home", acs5_ts)
     ),
     nav_panel(
       "Find Variables", value = "find_variables",
