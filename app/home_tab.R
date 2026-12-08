@@ -9,10 +9,13 @@ acs5_end_year <- 2024
 home_ui <- function(id) {
   ns <- NS(id)
   tagList(
-    leafletOutput(ns("map")),
+    layout_columns(
+      card(leafletOutput(ns("map")), full_screen = TRUE,), 
+      card(card_header("Geographic Scorecard: Top 3 and Bottom 3 Towns"), p("Top 3"), tableOutput(ns("top_3_towns")), p("Bottom 3"), tableOutput(ns("bottom_3_towns")), actionButton("to_data", "See Full Dataset"))
+    ),
     uiOutput(ns("map_caption")),
     plotlyOutput(ns("time_series")),
-    uiOutput(ns("trend_caption"))
+    uiOutput(ns("trend_caption")), 
   )
 }
 
@@ -138,6 +141,32 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       left_join(shapes(), summarise_codes(towns(), "GEOID"), by = "GEOID") |>
         mutate(value = if_else(is.finite(value), value, NA))
     })
+
+    top_3 <- reactive({
+      ct() |>
+      sf::st_drop_geometry() |>
+      subset(select = -c(GEOID, denom, value)) |> 
+      arrange(desc(pct)) |> 
+      head(3)
+    })
+
+    output$top_3_towns <- renderTable({
+      top_3()
+    })
+
+    bottom_3 <- reactive({
+      ct() |>
+      sf::st_drop_geometry() |>
+      subset(select = -c(GEOID, denom, value)) |> 
+      arrange(pct) |> 
+      head(3)
+    })
+
+    output$bottom_3_towns <- renderTable({
+      bottom_3()
+    })
+
+
 
     time_series_data <- reactive({
       summarise_codes(acs1(), "year") |>
