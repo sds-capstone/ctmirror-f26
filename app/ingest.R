@@ -10,7 +10,13 @@ vars <- read_excel(file, sheet = "All Variables") |>
   filter(#!str_detect(table, "PR$"),
          !str_detect(coalesce(beats, ""), "meta")) |>
   mutate(#priority  = priority %in% "yes",
-         var_label = paste0(concept, ": ",
+census_concept = concept,   # Census wording, kept for the filter names
+         concept = concept |>        # the name shown in the app
+           str_replace("^Sex by Age$", "Sex") |> # B01001 becomes "Sex"
+           str_remove(" by Sex by Age") |>  # "X by Sex by Age" becomes "X"
+           str_remove("^Sex by Age by ") |> # "Sex by Age by X" becomes "X"
+           str_replace("^Median Value", "Median Home Value"),      
+    var_label = paste0(concept, ": ",
                             label |>
                               str_remove("^Estimate!!") |>
                               str_remove_all(":| ?--") |>

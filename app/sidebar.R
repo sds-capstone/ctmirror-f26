@@ -21,6 +21,7 @@ default_pick <- function(t) {
   dims <- names(t$dims)
   values <- map(set_names(dims), \(d) unique(na.omit(t$leaves[[d]])))
   main <- dims[!map_lgl(dims, \(d) is_sex_or_age(t$dims[[d]], values[[d]]))]
+    if (isTRUE(t$age_view)) main <- dims[t$dims == "Age"]
   d <- c(main, dims)[1]
   v <- values[[d]]
   list(dim = d, value = c(v[!str_detect(v, negation)], v)[1])
@@ -115,12 +116,13 @@ sidebar_server <- function(id, acs5, active_tab = reactive(NULL), jump_to = reac
     # Tables that have town-level data, one row per table per beat
     tables <- reactive({
       town_tables <- unique(acs5()$table)
-      vars |>
+      d <- vars |>
         filter(table %in% town_tables) |>
         distinct(table, concept, beats) |>
         separate_longer_delim(beats, delim = ",") |>
         mutate(beat = str_to_title(str_squish(beats))) |>
         filter(!is.na(beat), beat != "Meta")
+      bind_rows(d, d |> filter(table == "B01001") |> mutate(table = "B01001_age", concept = "Age"))
     })
 
     # A variable fetched on another tab that should be selected once the dropdowns catch up
@@ -177,26 +179,26 @@ sidebar_server <- function(id, acs5, active_tab = reactive(NULL), jump_to = reac
                                       selected = selected)
     })
 
-    # Everything about the chosen table. Reads only input$table and the fixed variable list,
-    # so data changes from other tabs don't redraw the filters and wipe the user's picks.
-    tbl <- reactive({
-      req(input$table)
-      concept <- vars$concept[vars$table == input$table][1]
-      leaves <- filter(table_dimensions, table == input$table)
-      list(
-        id = input$table,
-        concept = concept,
-        leaves = leaves,
-        dims = dim_names(input$table, concept),
-        additive = !str_detect(concept, regex(not_additive, ignore_case = TRUE)) && nrow(leaves) > 1 &&
-          !input$table %in% share_of_parent,
-        of_parent = input$table %in% share_of_parent,
-        dollars = str_detect(concept, regex("dollars", ignore_case = TRUE))
-      )
-    })
+      tbl <- reactive({
+        req(input$table)
+        id <- str_remove(input$table, "_age$")
+        concept <- if (input$table == "B01001_age") "Age" else vars$concept[vars$table == id][1]
+        leaves <- filter(table_dimensions, table == id)
+        list(
+          id = id,
+          age_view = input$table == "B01001_age",
+          concept = concept,
+          leaves = leaves,
+          dims = dim_names(id, vars$census_concept[vars$table == id][1]),
+          additive = !str_detect(concept, regex(not_additive, ignore_case = TRUE)) && nrow(leaves) > 1 &&
+            !id %in% share_of_parent,
+          of_parent = id %in% share_of_parent,
+          dollars = str_detect(concept, regex("dollars", ignore_case = TRUE))
+        )
+      })
 
     # Input ids include the table, so picks never carry over to another table
-    filter_id <- function(d) paste0(tbl()$id, "_", d)
+    filter_id <- function(d) paste0(input$table, "_", d)
 
     output$filters_ui <- renderUI({
       t <- tbl()
