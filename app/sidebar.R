@@ -122,7 +122,10 @@ sidebar_server <- function(id, acs5, active_tab = reactive(NULL), jump_to = reac
         separate_longer_delim(beats, delim = ",") |>
         mutate(beat = str_to_title(str_squish(beats))) |>
         filter(!is.na(beat), beat != "Meta")
-      bind_rows(d, d |> filter(table == "B01001") |> mutate(table = "B01001_age", concept = "Age"))
+      d <- mutate(d, .pos = row_number())
+      age <- d |> filter(table == "B01001") |>
+        mutate(table = "B01001_age", concept = "Age", .pos = .pos + 0.5)
+      bind_rows(d, age) |> arrange(.pos) |> select(-.pos)
     })
 
     # A variable fetched on another tab that should be selected once the dropdowns catch up
