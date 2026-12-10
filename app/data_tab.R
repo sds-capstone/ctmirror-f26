@@ -12,9 +12,10 @@ clean_table <- function(d) {
 }
 
 render_num_dt <- function(df) {
-  num_cols   <- which(names(df) %in% c("Estimate", "Percent", "Out of")) - 1
+  num_cols   <- which(names(df) %in% c("Estimate", "Percent", "Out of", "Upper MOE", "Lower MOE")) - 1
   text_cols  <- setdiff(seq_along(df) - 1, num_cols)
   comma_cols <- intersect(c("Estimate", "Out of"), names(df))
+  moe_cols   <- intersect(c("Upper MOE", "Lower MOE"), names(df))
   dt <- DT::datatable(
     df, rownames = FALSE,
     selection = "none",
@@ -27,6 +28,10 @@ render_num_dt <- function(df) {
   if (length(comma_cols)) {
     dt <- DT::formatCurrency(dt, comma_cols, currency = "", interval = 3,
                              mark = ",", digits = 0)
+  }
+  if (length(moe_cols)) {
+    dt <- DT::formatCurrency(dt, moe_cols, currency = "", interval = 3, mark = ",",
+    digits = if ("Percent" %in% names(df)) 2 else 0)
   }
   if ("Percent" %in% names(df)) dt <- DT::formatRound(dt, "Percent", digits = 2)
   dt
