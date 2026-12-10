@@ -152,7 +152,7 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
           pct_moe = moe_prop(count, denom, count_moe, denom_moe),
           value = if (shows_percent()) pct else count,
           moe = if (shows_percent()) pct_moe else count_moe,
-          lower = value - moe,
+          lower = pmax(value - moe, 0),
           upper = value + moe
         )
     }
@@ -166,9 +166,10 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
     # Every town stays on the map; towns with nobody in the table (0 of 0) are gray
     ct <- reactive({
       left_join(shapes(), summarise_codes(towns(), "GEOID"), by = "GEOID") |>
-        mutate(value = if_else(is.finite(value), value, NA))
+        mutate(value = if_else(is.finite(value), value, NA)) |>
+        mutate(value = if_else(count >= moe, value, NA)) # If MOE is larger than the estimate, set to NA
     })
-
+    
     time_series_data <- reactive({
       summarise_codes(acs1(), "year") |>
         filter(is.finite(value)) |>
@@ -202,10 +203,14 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       d <- ct()
       pal <- colorNumeric(palette = "magma", domain = d$value)
       pal_reverse <- colorNumeric(palette = "magma", domain = d$value, reverse = TRUE)
-      labels <- paste0(d$town, ": ", format_value(d$value),
+      labels <- case_when(
+        (d$moe > d$count) ~ paste0(d$town, ": MOE exceeds estimate"),
+        is.na(d$value) ~ paste0(d$town, ": no data"),
+        .default = paste0(d$town, ": ", format_value(d$value),
                        if (shows_percent()) if_else(is.finite(d$denom),
                                                     paste0(" (", comma(d$count), " of ", comma(d$denom), ")"), ""))
-      labels[is.na(d$value)] <- paste0(d$town[is.na(d$value)], ": no data")
+      )
+      
       leaflet() |>
         addProviderTiles(providers$OpenStreetMap) |>
         addPolygons(data = d,
@@ -250,7 +255,7 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
         class = "text-muted small mt-2",
         "Map: ", acs5_end_year - 4, "–", acs5_end_year, " American Community Survey (ACS) ",
         "5-year estimates. These estimates pool five years of survey responses, which makes them reliable ",
-        "for every town in Connecticut. However, these estimates are less current than 1-year ACS data.",
+        "for every town in Connecticut. However, these estimates are less current than 1-year ACS data. Grey regions indicate either no data or a Margin of Error (MOE) that exceeds the estimated value.",
       
       )
     })
