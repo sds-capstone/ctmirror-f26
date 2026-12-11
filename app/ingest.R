@@ -7,8 +7,11 @@ vars <- read_excel(file, sheet = "All Variables") |>
   inner_join(read_excel(file, sheet = "Variable Coding") |>
                select(table, concept, beats = beat, priority = `high priority`),
               by = "table") |>
-  filter(#!str_detect(table, "PR$"),
-         !str_detect(coalesce(beats, ""), "meta")) |>
+  # Drop tables tagged only "meta" (data quality). Meta tables that also have another beat
+  # stay and are listed under those beats; "meta" itself is never shown as a beat.
+  # Puerto Rico tables (code ends in PR) have no Connecticut data
+  filter(!str_detect(table, "PR$"),
+         !str_detect(coalesce(beats, ""), "^\\s*meta\\s*$")) |>
   mutate(#priority  = priority %in% "yes",
 census_concept = concept,   # Census wording, kept for the filter names
          concept = concept |>        # the name shown in the app
