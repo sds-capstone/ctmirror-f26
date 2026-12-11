@@ -11,8 +11,16 @@ home_ui <- function(id) {
   tagList(
     layout_columns(
       card(leafletOutput(ns("map")), full_screen = TRUE,), 
-      card(card_header("Geographic Scorecard: Top 3 and Bottom 3 Towns"), p("Top 3"), tableOutput(ns("top_3_towns")), p("Bottom 3"), tableOutput(ns("bottom_3_towns")), actionButton("to_data", "See Full Dataset"))
-    ),
+      card(   h3(textOutput(ns("card_header"))),
+              h4("Top 3 Towns"), 
+              tableOutput(ns("top_3_towns")), 
+              h4("Bottom 3 Towns"), 
+              tableOutput(ns("bottom_3_towns")), 
+              h4(textOutput(ns("ct_sum"))),
+              h4(textOutput(ns("us_sum"))),
+              actionButton("to_data", "See Full Dataset")
+            ),
+          ),
     uiOutput(ns("map_caption")),
     plotlyOutput(ns("time_series")),
     uiOutput(ns("trend_caption")), 
@@ -142,29 +150,80 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
         mutate(value = if_else(is.finite(value), value, NA))
     })
 
+    # Reactive vars and outputs for summary panel on Home Tab 
+
+    # title of summary panel 
+    output$card_header <- renderText({
+      var_label()
+    })
+
+    # creates the table of top 3 towns 
     top_3 <- reactive({
       ct() |>
       sf::st_drop_geometry() |>
       subset(select = -c(GEOID, denom, value)) |> 
-      arrange(desc(pct)) |> 
+      arrange(desc(if (shows_percent()) pct else count)) |> 
       head(3)
     })
 
+    # top 3 output
     output$top_3_towns <- renderTable({
       top_3()
     })
 
+    # creates the table of bottom 3 towns
     bottom_3 <- reactive({
       ct() |>
       sf::st_drop_geometry() |>
       subset(select = -c(GEOID, denom, value)) |> 
-      arrange(pct) |> 
+      arrange(if (shows_percent()) pct else count) |> 
       head(3)
     })
 
+    # bottom 3 output 
     output$bottom_3_towns <- renderTable({
       bottom_3()
     })
+
+    # finds row for the most recent acs5 year in connecticut 
+    ct_summary <- reactive({
+      multi_ts() |> 
+      filter(geo_name == "Connecticut" & year == acs5_end_year)
+    })
+
+    # ct: either gives % or estimate depending on if its a proportion or a total/median 
+    ct_value <- reactive({
+      dataset <- ct_summary()
+      value <- if (shows_percent()) dataset$pct else dataset$count
+      format_value(value)
+    })
+
+    # ct: formats text output
+    output$ct_sum <- renderText({
+      output <- paste0("Connecticut (", acs5_end_year, "): ", ct_value())
+      output
+    })
+
+    # finds row for the most recent acs5 year in the united states
+    us_summary <- reactive({
+      multi_ts() |> 
+      filter(geo_name == "United States" & year == acs5_end_year)
+    })
+    
+    # us: either gives % or estimate depending on if its a proportion or a total/median 
+    us_value <- reactive({
+      dataset <- us_summary()
+      value <- if (shows_percent()) dataset$pct else dataset$count
+      format_value(value)
+    })
+
+    # us: formats text output
+    output$us_sum <- renderText({
+      output <- paste0("United States (", acs5_end_year, "): ", us_value())
+      output
+    })
+
+
 
 
 
