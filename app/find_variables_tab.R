@@ -20,6 +20,26 @@ find_variables_server <- function(id, glossary, vars) {
       rename(variable = "name") |>
       select(variable, table, label)
 
+    # get_acs() with the table's _001 line as the denominator (summary_est). Some tables,
+    # e.g. the B98 data-quality tables, publish no margins of error, and get_acs() errors
+    # when summary_var has no MOE column. Then fetch without summary_var and take
+    # summary_est from the _001 line ourselves.
+    fetch_acs <- function(tbl, ...) {
+      tryCatch(
+        get_acs(table = tbl, summary_var = paste0(tbl, "_001"), ...),
+        error = function(e) {
+          get_acs(table = tbl, ...) |>
+            group_by(GEOID) |>
+            mutate(summary_est = estimate[variable == paste0(tbl, "_001")][1],
+                   summary_moe = NA_real_) |>
+            ungroup()
+        }
+      )
+    }
+
+    # Error text without the console color codes ("[31m✖ [39m")
+    clean_msg <- function(e) cli::ansi_strip(conditionMessage(e))
+
     # Glossary of beat-encoded variables from the xlsx file in the directory
     # Some column names are changed for easiest user readability
     glossary <- glossary |>
@@ -29,6 +49,12 @@ find_variables_server <- function(id, glossary, vars) {
         beat = as.character(beat),
         `high priority` = factor(`high priority`)
       )
+
+    # Every table stays listed, but these can't be fetched (they're also left out of vars
+    # in ingest.R): Puerto Rico tables (code ends in PR) have no Connecticut data, and
+    # tables tagged only "meta" are data-quality measures we don't use
+    not_fetchable <- str_detect(glossary$table, "PR$") |
+      str_detect(coalesce(glossary$beat, ""), "^\\s*meta\\s*$")
 
     # Producing the filterable table using the glossary data frame
     output$table <- renderDT({
@@ -43,6 +69,12 @@ find_variables_server <- function(id, glossary, vars) {
       as.character(glossary[["table"]][index])
     })
 
+    # TRUE when the selected row is one that can't be fetched
+    selected_blocked <- reactive({
+      index <- input$table_rows_selected
+      length(index) == 1 && not_fetchable[index]
+    })
+
     # Keep button label in sync with table row selection
     # Runs once at the start and every time a selection changes
     observe({
@@ -50,6 +82,11 @@ find_variables_server <- function(id, glossary, vars) {
       if (is.null(i)) {
         updateActionButton(session, "call_api", label = "Make a custom API call: Select a row first")
         shinyjs::disable("call_api") # makes button unclickable if nothing is selected
+      } else if (selected_blocked()) {
+        why <- ifelse(str_detect(i, "PR$"), " is a Puerto Rico table with no Connecticut data",
+                      " is a data-quality (meta) table and can't be fetched here")
+        updateActionButton(session, "call_api", label = paste0(i, why))
+        shinyjs::disable("call_api")
       } else {
         updateActionButton(session, "call_api", label = paste0("Make custom API call for: ", i))
         shinyjs::enable("call_api")
@@ -69,8 +106,8 @@ find_variables_server <- function(id, glossary, vars) {
     observeEvent(input$call_api, {
       i <- selected_table()
       
-      # Exit if no row is selected -- probably we can delete but just in case
-      if (is.null(i)) {
+      # Exit if no row or a non-fetchable row is selected (the button is disabled then, but just in case)
+      if (is.null(i) || selected_blocked()) {
         acs_new(empty_result)
         return()
       }
@@ -81,19 +118,18 @@ find_variables_server <- function(id, glossary, vars) {
         # ACS 5-year call
         incProgress(0.1, detail = "5-year ACS, town-level") # incrementing progress bar by 10%
         result1 <- tryCatch(
-          get_acs(
+          fetch_acs(
+            i,
             geography = "county subdivision",
             state = "CT",
-            table = i,
-            summary_var = paste0(i, "_001"),
             year = 2024,
             output = "tidy",
             geometry = FALSE,
             survey = "acs5"
           ),
           error = function(e) {
-            message("Skipping ", i, ": ", conditionMessage(e))
-            showNotification(paste0("Couldn't get ", i, ": ", conditionMessage(e)),
+            message("Skipping ", i, ": ", clean_msg(e))
+            showNotification(paste0("Couldn't get ", i, ": ", clean_msg(e)),
                              type = "error")
             NULL
           }
@@ -121,17 +157,16 @@ find_variables_server <- function(id, glossary, vars) {
           incProgress(step, detail = paste("1-year ACS, ", x)) # incrementing progress bar every year in the loop
 
           df <- tryCatch(
-            get_acs(
+            fetch_acs(
+              i,
               geography = "state",
-              table = i,
               state = "CT",
-              summary_var = paste0(i, "_001"),
               survey = "acs1",
               geometry = FALSE,
               year = x
             ),
             error = function(e) {
-              message("Skipping ", x, ": ", conditionMessage(e))
+              message("Skipping ", x, ": ", clean_msg(e))
               NULL
             }
           )
