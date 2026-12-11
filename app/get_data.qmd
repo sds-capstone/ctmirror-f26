@@ -1,4 +1,114 @@
+# 1. Do you want to add one year of census data? Then click "Run Cell" below and input the year in the Console. If you instead want to rerun ALL years, scroll down to the next section.
+```{r}
+################################################################## Housekeeping
+# Read in libraries and our mapping system
+library(sf)
+library(dplyr)
+library(tidycensus)
+if (basename(getwd()) != "app") { 
+  setwd("app")}
+source("ingest.R")
+dict <- vars |> # Create a dictionary to join with the ACS data, keeping only high priority variables
+  filter(priority == "yes") |>
+  rename(variable = "name") |>
+  select(variable, table, label)
 
+# Read in old data sets to be updated
+old_acs5 <- readRDS("data/acs5.rds")
+old_acs5_ts <- readRDS("data/acs5_ts.rds")
+old_acs1 <- readRDS("data/acs1.rds")
+
+# User needs to input the year they want when the block is run
+end_year <- as.integer(readline(prompt = "Enter the year of the new ACS release: "))
+
+####################################################################### ACS 5-year
+acs5_list <- list()
+for (i in unique(dict$table)) {
+  message("Running ", i, " currently...")
+  ct <- tryCatch(get_acs(
+    geography = "county subdivision",
+    state = "CT",
+    table = i,
+    summary_var = paste0(i, "_001"), # this adds the denominator for the percents
+    year = end_year,
+    output = "tidy",
+    geometry = FALSE,
+    survey = "acs5"),
+    error = function(e) {
+                      message("Skipping ", i, ": ", conditionMessage(e))
+                      NULL
+                  }) 
+    if (is.null(ct)) next
+  acs5_list[[i]] <- ct
+}
+# Collapse list into one data frame
+acs5_raw <- bind_rows(acs5_list)
+# Get shapefile
+ct_geo <- tigris::county_subdivisions(state = "CT", year = end_year, cb = TRUE) |> 
+  dplyr::select(GEOID, NAME, geometry)
+
+# Clean output if the API call is successful
+if (nrow(acs5_raw) > 0) {
+  clean_acs5 <- acs5_raw |>
+  left_join(dict, by = "variable") |>
+  mutate(pct = (estimate / summary_est) * 100) |>
+  left_join(ct_geo, by = "GEOID") |>
+  mutate(town = sub(" town.*", "", NAME)) |>
+  select(-NAME) |>
+  sf::st_as_sf()
+
+  # Merge data sets
+  acs5_all <- old_acs5 |>
+    filter(!year %in% unique(clean_acs5$year)) |> # no rows added if user called a year we already have
+    bind_rows(clean_acs5)
+
+  # Save merged data
+  saveRDS(acs5_all, "app/data/acs5.rds")
+} 
+
+###################################################################### ACS 1-year
+acs1_list <- list()
+start_year <- max(old_acs1$year)
+years <- setdiff(start_year:end_year, 2020) # There is no ACS for 2020
+
+for (i in unique(dict$table)) {
+  message("Running ", i, " currently...")
+      df <- tryCatch(
+        get_acs(
+            geography = "state", 
+            table = i,
+            state = "CT", 
+            summary_var = paste0(i, "_001"),
+            survey = "acs1", # need to specify since the default is acs5
+            geometry = FALSE, 
+            year = end_year), 
+        error = function(e) {
+                    message("Skipping ", i, ": ", conditionMessage(e))
+                    NULL
+                }) 
+      if (is.null(df)) next
+      acs1_list[[i]] <- df |> mutate(year = end_year)
+  }
+
+acs1_raw <- bind_rows(acs1_list)
+    
+if (nrow(acs1_raw) >0) {
+  clean_acs1 <- acs1_raw |>
+    select(-NAME) |>
+    left_join(dict, by = "variable") |>
+    mutate(pct = (estimate / summary_est)*100)
+
+  acs1_all <- old_acs1 |>
+    filter(!year %in% unique(clean_acs1$year)) |> 
+    bind_rows(clean_acs1)
+
+  saveRDS(acs1_all, "data/acs1.rds")
+}
+
+```
+
+
+# 2. Do you want to rerun ALL census years? If so, run the following three blocks to get data from 2005 to present.
 # Housekeeping
 ```{r}
 # Update data when a new census is published
@@ -12,7 +122,7 @@ source(here::here("app", "ingest.R"), chdir = TRUE)
 
 # Create a dictionary to join with the ACS data, keeping only high priority variables
 dict <- vars |>
-  filter(priority == TRUE) |>
+  filter(priority == "yes") |>
   rename(variable = "name") |>
   select(variable, table, label)
 ```
@@ -52,7 +162,6 @@ ct_geo <- tigris::county_subdivisions(state = "CT", year = end_year, cb = TRUE) 
 
 # Clean data
 clean_acs5 <- acs5_raw |>
-  select(-NAME) |>
   left_join(dict, by = "variable") |>
   mutate(pct = (estimate / summary_est) * 100) |>
   left_join(ct_geo, by = "GEOID") |>
