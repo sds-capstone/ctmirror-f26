@@ -201,10 +201,12 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
     # Map (same as the main Home map; hover also shows the count for percents)
     output$map <- renderLeaflet({
       d <- ct()
+      # A table with no town values (e.g. none published for CT) would crash colorNumeric()
+      validate(need(any(is.finite(d$value)), "The Census publishes no Connecticut town data for this selection."))
       pal <- colorNumeric(palette = "magma", domain = d$value)
       pal_reverse <- colorNumeric(palette = "magma", domain = d$value, reverse = TRUE)
       labels <- case_when(
-        (d$moe > d$count) ~ paste0(d$town, ": MOE exceeds estimate"),
+        (d$moe > d$count) ~ paste0(d$town, ": Error Exceeds Estimate"),
         is.na(d$value) ~ paste0(d$town, ": no data"),
         .default = paste0(d$town, ": ", format_value(d$value),
                        if (shows_percent()) if_else(is.finite(d$denom),

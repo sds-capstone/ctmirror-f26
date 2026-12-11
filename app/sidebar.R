@@ -27,8 +27,8 @@ default_pick <- function(t) {
   list(dim = d, value = c(v[!str_detect(v, negation)], v)[1])
 }
 
-# Medians, indexes etc. can't be added up: show one line at a time instead
-not_additive <- "\\b(median|mean|average|per capita|aggregate|gini|index)\\b"
+# Medians, indexes, rates and sample counts (B98 tables) can't be added up: show one line at a time instead
+not_additive <- "\\b(median|mean|average|per capita|aggregate|gini|index|rates?|sample)\\b"
 # Lines overlap or leave people out, so they can't be added up either. Each line is shown
 # as a percent of the line above it instead ("Rented > Over 30 Percent" = % of renters).
 # B25140: "Over 50 Percent" is also "Over 30 Percent". B26103/B26203 list only some types.
