@@ -12,7 +12,7 @@ vars <- read_excel(file, sheet = "All Variables") |>
   # Puerto Rico tables (code ends in PR) have no Connecticut data
   filter(!str_detect(table, "PR$"),
          !str_detect(coalesce(beats, ""), "^\\s*meta\\s*$")) |>
-  mutate(#priority  = priority %in% "yes",
+  mutate(
 census_concept = concept,   # Census wording, kept for the filter names
          concept = concept |>        # the name shown in the app
            str_replace("^Sex by Age$", "Sex") |> # B01001 becomes "Sex"
