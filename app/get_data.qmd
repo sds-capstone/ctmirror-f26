@@ -141,7 +141,6 @@ if (nrow(acs1_raw) >0) {
 }
 }
 ###################################################################### Multi time series ACS 5-year (acs_ts.rds)
-
 if (available[["acs5"]]) {
 acs5_ts_list <- list()
 years <- seq(end_year, 2005, -5)
@@ -219,7 +218,6 @@ clean_acs5_ts <- acs5_ts |>
 saveRDS(clean_acs5_ts, "app/data/acs5_ts.rds")
 }
 ```
-
 
 # 2. Do you want to rerun ALL census years? If so, run the following three blocks to get data from 2005 to present.
 # Housekeeping
