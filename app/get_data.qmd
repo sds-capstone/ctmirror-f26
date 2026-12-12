@@ -1,4 +1,4 @@
-# 1. Do you want to add one year of census data? Then click "Run Cell" below and input the year in the Console. If you instead want to rerun ALL years, scroll down to the next section.
+# 1. Do you want to add one year of census data? Then click "Run Cell" below and input the year in the Console. If you instead want to rerun ALL years, scroll down to the next section. Note: the code for fetching the acs5_ts data will still fetch data every 5 years to ensure there is no overlap.
 ```{r}
 ################################################################## Housekeeping
 # Read in libraries and our mapping system
@@ -21,7 +21,43 @@ old_acs1 <- readRDS("data/acs1.rds")
 # User needs to input the year they want when the block is run
 end_year <- as.integer(readline(prompt = "Enter the year of the new ACS release: "))
 
+# Checking to confirm if the census has been released
+check_acs <- function(year, survey) {
+  tryCatch({
+    suppressMessages(
+      get_acs(
+        geography = "us",
+        variables = "B01001_001",
+        year = year,
+        survey = survey
+      )
+    )
+    message("AVAILABLE: ", year, " ", survey)
+    TRUE
+  }, error = function(e) {
+    message("NOT AVAILABLE: ", year, " ", survey, ". Either the server is down or this year of data has not been released. Try again later.")
+    FALSE
+  })
+}
+available <- c(
+  acs1 = check_acs(end_year, "acs1"),
+  acs5 = check_acs(end_year, "acs5")
+)
+
+if (!any(available)) {
+  stop("Neither acs1 nor acs5 is available for ", end_year, ".")
+}
+if (!all(available)) {
+  answer <- readline(paste0(
+    "Only some of the data sets are available. Continue? (y/n): "
+  ))
+  if (!answer %in% c("y", "yes", "Y", "Yes", "YES")) {
+    stop("Exited.")
+  }
+}
+
 ####################################################################### ACS 5-year
+if (available[["acs5"]]) {
 acs5_list <- list()
 for (i in unique(dict$table)) {
   message("Running ", i, " currently...")
@@ -65,8 +101,9 @@ if (nrow(acs5_raw) > 0) {
   # Save merged data
   saveRDS(acs5_all, "app/data/acs5.rds")
 } 
-
-###################################################################### ACS 1-year
+}
+# ###################################################################### ACS 1-year
+if (available[["acs1"]]) {
 acs1_list <- list()
 start_year <- max(old_acs1$year)
 years <- setdiff(start_year:end_year, 2020) # There is no ACS for 2020
@@ -97,14 +134,90 @@ if (nrow(acs1_raw) >0) {
     select(-NAME) |>
     left_join(dict, by = "variable") |>
     mutate(pct = (estimate / summary_est)*100)
-
   acs1_all <- old_acs1 |>
     filter(!year %in% unique(clean_acs1$year)) |> 
     bind_rows(clean_acs1)
-
   saveRDS(acs1_all, "data/acs1.rds")
 }
+}
+###################################################################### Multi time series ACS 5-year (acs_ts.rds)
 
+if (available[["acs5"]]) {
+acs5_ts_list <- list()
+years <- seq(end_year, 2005, -5)
+for (x in years) { # get data for US 
+    for (i in unique(dict$table)) {
+      list_key <- paste0(x, "_", i, "_US")
+        df <- tryCatch(
+        get_acs(
+            geography = "us", 
+            table = i,
+            summary_var = paste0(i, "_001"),
+            survey = "acs5", 
+            geometry = FALSE, 
+            year = x), 
+        error = function(e) {
+                    message("Skipping ", x, ": ", conditionMessage(e))
+                    NULL
+                }) 
+        if (is.null(df)) next
+        df <- df |> mutate(year = x)
+        acs5_ts_list[[list_key]] <- df
+    }
+}
+for (x in years) { # get data for Connecticut 
+    for (i in unique(dict$table)) {
+      list_key <- paste0(x, "_", i, "_CT")
+        df2 <- tryCatch(
+        get_acs(
+            geography = "state", 
+            table = i,
+            state = "CT", 
+            summary_var = paste0(i, "_001"),
+            survey = "acs5", 
+            geometry = FALSE, 
+            year = x), # get_acs can only take 1 year at a time
+        error = function(e) {
+                    message("Skipping ", x, ": ", conditionMessage(e))
+                    NULL
+                }) 
+        if (is.null(df2)) next
+        df2 <- df2 |> mutate(year = x)
+        acs5_ts_list[[list_key]] <- df2
+    }
+}
+for (x in years) { # Get data for all towns
+    for (i in unique(dict$table)) {
+      list_key <- paste0(x, "_", i, "_town")
+        df3 <- tryCatch(
+        get_acs(
+            geography = "county subdivision", 
+            table = i,
+            state = "CT", 
+            summary_var = paste0(i, "_001"),
+            survey = "acs5", 
+            geometry = FALSE, 
+            year = x), # get_acs can only take 1 year at a time
+        error = function(e) {
+                    message("Skipping ", x, ": ", conditionMessage(e))
+                    NULL
+                }) 
+        if (is.null(df3)) next
+        df3 <- df3 |> mutate(year = x)
+        acs5_ts_list[[list_key]] <- df3
+    }
+}
+ 
+acs5_ts <- bind_rows(acs5_ts_list)
+clean_acs5_ts <- acs5_ts |>
+    # separate out the varying town names
+    separate_wider_delim(NAME, delim = "town,", names = c("geo_name", "Region"), too_few = "align_start") |>
+    subset(select = -c(GEOID, Region)) |>
+    left_join(dict, by = "variable") |>
+    mutate(pct = (estimate / summary_est)*100)
+
+saveRDS(clean_acs5_ts, "app/data/acs5_ts.rds")
+}
 ```
 
 
