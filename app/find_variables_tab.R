@@ -49,7 +49,7 @@ find_variables_server <- function(id, glossary, vars) {
         beat = as.character(beat),
         `high priority` = factor(`high priority`)
       ) |> 
-      set_names(c("Code", "Variable", "Table", "Beat", "Cached?"))
+      set_names(c("Code", "Variable", "Table", "Beat", "Already Loaded"))
 
     # Every table stays listed, but these can't be fetched (they're also left out of vars
     # in ingest.R): Puerto Rico tables (code ends in PR) have no Connecticut data, and
