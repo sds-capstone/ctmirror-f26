@@ -28,7 +28,8 @@ find_variables_server <- function(id, glossary, vars) {
       mutate(
         beat = as.character(beat),
         `high priority` = factor(`high priority`)
-      )
+      ) |> 
+      set_names(c("Code", "Variable", "Table", "Beat", "Cached?"))
 
     # Producing the filterable table using the glossary data frame
     output$table <- renderDT({
@@ -48,10 +49,10 @@ find_variables_server <- function(id, glossary, vars) {
     observe({
       i <- selected_table()
       if (is.null(i)) {
-        updateActionButton(session, "call_api", label = "Make a custom API call: Select a row first")
+        updateActionButton(session, "call_api", label = "Download data: Select a row first")
         shinyjs::disable("call_api") # makes button unclickable if nothing is selected
       } else {
-        updateActionButton(session, "call_api", label = paste0("Make custom API call for: ", i))
+        updateActionButton(session, "call_api", label = paste0("Click to get data for: ", i))
         shinyjs::enable("call_api")
       }
     })
