@@ -187,9 +187,10 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
     output$bottom_3_towns <- renderTable({
       bottom_3()
     })
+    
     # finds row for the most recent acs5 year in connecticut 
     ct_summary <- reactive({
-      multi_ts() |> 
+      summary_panel() |> 
       filter(geo_name == "Connecticut" & year == acs5_end_year)
     })
 
@@ -208,7 +209,7 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
 
     # finds row for the most recent acs5 year in the united states
     us_summary <- reactive({
-      multi_ts() |> 
+      summary_panel() |> 
       filter(geo_name == "United States" & year == acs5_end_year)
     })
     
@@ -224,10 +225,6 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       output <- paste0("United States (", acs5_end_year, "): ", us_value())
       output
     })
-
-
-
-
 
     time_series_data <- reactive({
       summarise_codes(acs1(), "year") |>
@@ -249,6 +246,17 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       filtered <- acs5_ts |> 
         mutate(geo_name = trimws(geo_name))|>
         filter(geo_name %in% input$geos)
+      
+      summarise_codes(data = filtered, group = c("geo_name", "year")) |>
+        filter(is.finite(value)) |>
+        mutate(tooltip = paste0(year, ": ", format_value(value)))
+    })
+
+    # clone of multi_ts without filter for geos, used for ct & us summary panel stats
+    summary_panel <- reactive({
+      
+      filtered <- acs5_ts |> 
+        mutate(geo_name = trimws(geo_name))
       
       summarise_codes(data = filtered, group = c("geo_name", "year")) |>
         filter(is.finite(value)) |>
