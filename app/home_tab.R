@@ -9,7 +9,7 @@ acs5_end_year <- 2024
 home_ui <- function(id) {
   ns <- NS(id)
   tagList(
-    layout_columns(
+    layout_columns( 
       card(leafletOutput(ns("map")), full_screen = TRUE,), 
       card(   h3(textOutput(ns("card_header"))),
               h4("Top 3 Towns"), 
@@ -18,8 +18,9 @@ home_ui <- function(id) {
               tableOutput(ns("bottom_3_towns")), 
               h4(textOutput(ns("ct_sum"))),
               h4(textOutput(ns("us_sum"))),
-              actionButton("to_data", "See Full Dataset")
+              actionButton(inputId = ns("view_data"), label = "See Full Dataset")
             ),
+      col_widths= c(9, 3) 
           ),
     uiOutput(ns("map_caption")),
     plotlyOutput(ns("time_series")),
@@ -163,6 +164,7 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       sf::st_drop_geometry() |>
       subset(select = -c(GEOID, denom, value)) |> 
       arrange(desc(if (shows_percent()) pct else count)) |> 
+      set_names(c("Town", "Estimate", "Percent")) |> 
       head(3)
     })
 
@@ -177,6 +179,7 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       sf::st_drop_geometry() |>
       subset(select = -c(GEOID, denom, value)) |> 
       arrange(if (shows_percent()) pct else count) |> 
+      set_names(c("Town", "Estimate", "Percent")) |> 
       head(3)
     })
 
@@ -184,7 +187,6 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
     output$bottom_3_towns <- renderTable({
       bottom_3()
     })
-
     # finds row for the most recent acs5 year in connecticut 
     ct_summary <- reactive({
       multi_ts() |> 
@@ -353,6 +355,6 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       tags$p(class = "text-muted small mt-2", text)
     })
 
-    list(ct = ct, time_series_data = time_series_data, multi_ts = multi_ts, var_label = var_label)
+    list(ct = ct, time_series_data = time_series_data, multi_ts = multi_ts, var_label = var_label, view_data = reactive(input$view_data))
   })
 }
