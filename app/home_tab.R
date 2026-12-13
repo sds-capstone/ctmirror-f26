@@ -9,10 +9,22 @@ acs5_end_year <- 2024
 home_ui <- function(id) {
   ns <- NS(id)
   tagList(
-    leafletOutput(ns("map")),
+    layout_columns( 
+      card(leafletOutput(ns("map")), full_screen = TRUE,), 
+      card(   h3(textOutput(ns("card_header"))),
+              h4("Top 3 Towns"), 
+              tableOutput(ns("top_3_towns")), 
+              h4("Bottom 3 Towns"), 
+              tableOutput(ns("bottom_3_towns")), 
+              h4(textOutput(ns("ct_sum"))),
+              h4(textOutput(ns("us_sum"))),
+              actionButton(inputId = ns("view_data"), label = "See Full Dataset")
+            ),
+      col_widths= c(9, 3) 
+          ),
     uiOutput(ns("map_caption")),
     plotlyOutput(ns("time_series")),
-    uiOutput(ns("trend_caption"))
+    uiOutput(ns("trend_caption")), 
   )
 }
 
@@ -169,7 +181,82 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
         mutate(value = if_else(is.finite(value), value, NA)) |>
         mutate(value = if_else(count >= moe, value, NA)) # If MOE is larger than the estimate, set to NA
     })
+
+    # Reactive vars and outputs for summary panel on Home Tab 
+
+    # title of summary panel 
+    output$card_header <- renderText({
+      var_label()
+    })
+
+    # creates the table of top 3 towns 
+    top_3 <- reactive({
+      ct() |>
+      sf::st_drop_geometry() |>
+      subset(select = -c(GEOID, denom, value)) |> 
+      arrange(desc(if (shows_percent()) pct else count)) |> 
+      set_names(c("Town", "Estimate", "Percent")) |> 
+      head(3)
+    })
+
+    # top 3 output
+    output$top_3_towns <- renderTable({
+      top_3()
+    })
+
+    # creates the table of bottom 3 towns
+    bottom_3 <- reactive({
+      ct() |>
+      sf::st_drop_geometry() |>
+      subset(select = -c(GEOID, denom, value)) |> 
+      arrange(if (shows_percent()) pct else count) |> 
+      set_names(c("Town", "Estimate", "Percent")) |> 
+      head(3)
+    })
+
+    # bottom 3 output 
+    output$bottom_3_towns <- renderTable({
+      bottom_3()
+    })
     
+    # finds row for the most recent acs5 year in connecticut 
+    ct_summary <- reactive({
+      summary_panel() |> 
+      filter(geo_name == "Connecticut" & year == acs5_end_year)
+    })
+
+    # ct: either gives % or estimate depending on if its a proportion or a total/median 
+    ct_value <- reactive({
+      dataset <- ct_summary()
+      value <- if (shows_percent()) dataset$pct else dataset$count
+      format_value(value)
+    })
+
+    # ct: formats text output
+    output$ct_sum <- renderText({
+      output <- paste0("Connecticut (", acs5_end_year, "): ", ct_value())
+      output
+    })
+
+    # finds row for the most recent acs5 year in the united states
+    us_summary <- reactive({
+      summary_panel() |> 
+      filter(geo_name == "United States" & year == acs5_end_year)
+    })
+    
+    # us: either gives % or estimate depending on if its a proportion or a total/median 
+    us_value <- reactive({
+      dataset <- us_summary()
+      value <- if (shows_percent()) dataset$pct else dataset$count
+      format_value(value)
+    })
+
+    # us: formats text output
+    output$us_sum <- renderText({
+      output <- paste0("United States (", acs5_end_year, "): ", us_value())
+      output
+    })
+
     time_series_data <- reactive({
       summarise_codes(acs1(), "year") |>
         filter(is.finite(value)) |>
@@ -190,6 +277,17 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       filtered <- acs5_ts |> 
         mutate(geo_name = trimws(geo_name))|>
         filter(geo_name %in% input$geos)
+      
+      summarise_codes(data = filtered, group = c("geo_name", "year")) |>
+        filter(is.finite(value)) |>
+        mutate(tooltip = paste0(year, ": ", format_value(value)))
+    })
+
+    # clone of multi_ts without filter for geos, used for ct & us summary panel stats
+    summary_panel <- reactive({
+      
+      filtered <- acs5_ts |> 
+        mutate(geo_name = trimws(geo_name))
       
       summarise_codes(data = filtered, group = c("geo_name", "year")) |>
         filter(is.finite(value)) |>
@@ -307,6 +405,6 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       tags$p(class = "text-muted small mt-2", text)
     })
 
-    list(ct = ct, time_series_data = time_series_data, multi_ts = multi_ts, var_label = var_label)
+    list(ct = ct, time_series_data = time_series_data, multi_ts = multi_ts, var_label = var_label, view_data = reactive(input$view_data))
   })
 }

@@ -156,6 +156,7 @@ server <- function(input, output, session) {
                               active_tab = reactive(input$tabs), jump_to = new_table)
 
   dfs <- home_server("home", acs5 = main_acs5, acs1 = main_acs1, acs5_ts = acs5_ts, sel = selection)
+  observeEvent(dfs$view_data(), nav_select("tabs", "data"))
   data_Server("data", ct = dfs$ct, time_series_data = dfs$time_series_data, multi_ts = dfs$multi_ts, dfs$var_label)
 
 }
