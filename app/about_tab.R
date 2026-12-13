@@ -12,7 +12,7 @@ about_ui <- function(id) {
     tags$ul(
       tags$li(strong("Town Data for Maps")," (corresponding to the map on the Home tab). These data come from the most recent ACS 5-year estimates."),
       tags$li(strong("Statewide Data for Time Series"), " (corresponding to the time series on the Home tab). These data come from the span of ACS 1-year estimates starting in 2005 up until the most recent release."),
-      tags$li(strong("Comparative Time Series"), " (corresponding to the Comparative Time Series tab). These data are a compilation of town, statewide, and country 5-year estimates over time.")
+      tags$li(strong("Town/State/Country Data for Compare Towns"), " (corresponding to the Compare Towns tab). These data are a compilation of town, statewide, and country 5-year estimates over time.")
     )
   ))
 }

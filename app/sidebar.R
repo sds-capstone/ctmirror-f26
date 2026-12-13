@@ -4,8 +4,31 @@
 # Switching tabs never resets it, and changes made on other tabs (e.g. fetching a variable
 # on Find variables) update it without throwing away the user's picks.
 
-# Medians, indexes etc. can't be added up: show one line at a time instead
-not_additive <- "\\b(median|mean|average|per capita|aggregate|gini|index)\\b"
+# DEFAULTS: the opening view of every variable. Filters on the variable's main dim, or the first one that isn't Sex or Age.
+# Within that dim, pick the first value that isn't a "not" group
+age_value <- regex("^(under )?\\d+( (to|and) \\d+)? years( and over| old)?$", ignore_case = TRUE)
+negation  <- regex("^(no|not|none|without)\\b|^non|\\b(did not|does not|do not)\\b", ignore_case = TRUE)
+
+is_sex_or_age <- function(name, values) {
+  str_detect(name, "^(Sex|Age)\\b") ||
+    all(values %in% c("Male", "Female")) ||
+    mean(str_detect(values, age_value)) > 0.5
+}
+
+# t: the tbl() list. Returns list(dim = "dim3", value = "Veteran"), or NULL for no default
+default_pick <- function(t) {
+  if (!t$additive || length(t$dims) == 0) return(NULL)
+  dims <- names(t$dims)
+  values <- map(set_names(dims), \(d) unique(na.omit(t$leaves[[d]])))
+  main <- dims[!map_lgl(dims, \(d) is_sex_or_age(t$dims[[d]], values[[d]]))]
+    if (isTRUE(t$age_view)) main <- dims[t$dims == "Age"]
+  d <- c(main, dims)[1]
+  v <- values[[d]]
+  list(dim = d, value = c(v[!str_detect(v, negation)], v)[1])
+}
+
+# Medians, indexes, rates and sample counts (B98 tables) can't be added up: show one line at a time instead
+not_additive <- "\\b(median|mean|average|per capita|aggregate|gini|index|rates?|sample)\\b"
 # Lines overlap or leave people out, so they can't be added up either. Each line is shown
 # as a percent of the line above it instead ("Rented > Over 30 Percent" = % of renters).
 # B25140: "Over 50 Percent" is also "Over 30 Percent". B26103/B26203 list only some types.
@@ -28,7 +51,7 @@ beat_defaults <- c(
 # What the sidebar is doing on each tab (keys are the nav_panel values in app.R)
 tab_notes <- c(
   home = "These dropdown selections drive the map and the statewide trend.",
-  comparative_time_series = "These dropdown selections drive the comparative time series.",
+  compare_towns = "These dropdown selections choose the measure being compared.",
   find_variables = "Variables you fetch here are added to the dropdowns below and automatically selected.",
   data = "The tables on this tab are filtered by your selection in the dropdowns below."
 )
@@ -93,12 +116,16 @@ sidebar_server <- function(id, acs5, active_tab = reactive(NULL), jump_to = reac
     # Tables that have town-level data, one row per table per beat
     tables <- reactive({
       town_tables <- unique(acs5()$table)
-      vars |>
+      d <- vars |>
         filter(table %in% town_tables) |>
         distinct(table, concept, beats) |>
         separate_longer_delim(beats, delim = ",") |>
         mutate(beat = str_to_title(str_squish(beats))) |>
         filter(!is.na(beat), beat != "Meta")
+      d <- mutate(d, .pos = row_number())
+      age <- d |> filter(table == "B01001") |>
+        mutate(table = "B01001_age", concept = "Age", .pos = .pos + 0.5)
+      bind_rows(d, age) |> arrange(.pos) |> select(-.pos)
     })
 
     # A variable fetched on another tab that should be selected once the dropdowns catch up
@@ -155,34 +182,35 @@ sidebar_server <- function(id, acs5, active_tab = reactive(NULL), jump_to = reac
                                       selected = selected)
     })
 
-    # Everything about the chosen table. Reads only input$table and the fixed variable list,
-    # so data changes from other tabs don't redraw the filters and wipe the user's picks.
-    tbl <- reactive({
-      req(input$table)
-      concept <- vars$concept[vars$table == input$table][1]
-      leaves <- filter(table_dimensions, table == input$table)
-      list(
-        id = input$table,
-        concept = concept,
-        leaves = leaves,
-        dims = dim_names(input$table, concept),
-        additive = !str_detect(concept, regex(not_additive, ignore_case = TRUE)) && nrow(leaves) > 1 &&
-          !input$table %in% share_of_parent,
-        of_parent = input$table %in% share_of_parent,
-        dollars = str_detect(concept, regex("dollars", ignore_case = TRUE))
-      )
-    })
+      tbl <- reactive({
+        req(input$table)
+        id <- str_remove(input$table, "_age$")
+        concept <- if (input$table == "B01001_age") "Age" else vars$concept[vars$table == id][1]
+        leaves <- filter(table_dimensions, table == id)
+        list(
+          id = id,
+          age_view = input$table == "B01001_age",
+          concept = concept,
+          leaves = leaves,
+          dims = dim_names(id, vars$census_concept[vars$table == id][1]),
+          additive = !str_detect(concept, regex(not_additive, ignore_case = TRUE)) && nrow(leaves) > 1 &&
+            !id %in% share_of_parent,
+          of_parent = id %in% share_of_parent,
+          dollars = str_detect(concept, regex("dollars", ignore_case = TRUE))
+        )
+      })
 
     # Input ids include the table, so picks never carry over to another table
-    filter_id <- function(d) paste0(tbl()$id, "_", d)
+    filter_id <- function(d) paste0(input$table, "_", d)
 
     output$filters_ui <- renderUI({
       t <- tbl()
+      start <- default_pick(t)   
       map(names(t$dims), \(d) {
         values <- unique(na.omit(t$leaves[[d]]))
         if (t$additive) {
           selectizeInput(ns(filter_id(d)), t$dims[[d]], choices = values, multiple = TRUE,
-                         selected = if (d == names(t$dims)[1]) values[1],
+                         selected = if (identical(d, start$dim)) start$value,
                          options = list(placeholder = "All", plugins = list("remove_button")))
         } else {
           selectInput(ns(filter_id(d)), t$dims[[d]], choices = c("All", values))
