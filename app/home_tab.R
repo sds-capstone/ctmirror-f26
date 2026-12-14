@@ -1,24 +1,39 @@
 # Module - Home tab (map and statewide trend)
 # The controls live in the app-wide sidebar (sidebar.R); this module only reads its selection.
 
-# Last year of the ACS 5-year window behind data/acs5.rds (the file has no year column).
-# Update this when the data is refreshed; the map caption reads from it.
-acs5_end_year <- 2024
+# acs5_end_year is computed inside home_server() from the data (see below) so captions update automatically when the data is refreshed.
 
 # Map and time series (go in the tab body)
 home_ui <- function(id) {
   ns <- NS(id)
   tagList(
-    leafletOutput(ns("map")),
+    layout_columns( 
+      card(leafletOutput(ns("map")), full_screen = TRUE,), 
+            card(h3(textOutput(ns("card_header"))),
+              h4("Top 3 Towns"), 
+              tableOutput(ns("top_3_towns")), 
+              h4("Bottom 3 Towns"), 
+              tableOutput(ns("bottom_3_towns")), 
+              h4(textOutput(ns("ct_sum"))),
+              h4(textOutput(ns("us_sum"))),
+              actionButton(inputId = ns("view_data"), label = "See Full Dataset")
+            ),
+      col_widths= c(9, 3) 
+          ),
     uiOutput(ns("map_caption")),
     plotlyOutput(ns("time_series")),
-    uiOutput(ns("trend_caption"))
+    uiOutput(ns("trend_caption")), 
   )
 }
 
 advanced_ui <- function(id, acs5_ts) {
   ns <- NS(id)
   tagList(
+    tags$p(
+      class = "lead",
+      style = "font-size: 1rem; margin: 12px 0;",
+      "Compare towns, Connecticut and the U.S. on one measure across years."
+    ),
     selectizeInput(
       ns("geos"), "Select towns",
     choices  = unique(acs5_ts$geo_name),
@@ -35,7 +50,11 @@ advanced_ui <- function(id, acs5_ts) {
 # sel: the selection returned by sidebar_server() (tbl, picks, percent_of)
 home_server <- function(id, acs5, acs1, acs5_ts, sel) {
 
+  # Latest ACS 5-year window end year, read from the time-series data (has a `year` column) instead of hard-coded. Captions and summary filters read this!
+  acs5_end_year <- max(acs5_ts$year, na.rm = TRUE)
+
   towns <- reactive({acs5() |>
+
     sf::st_drop_geometry() |>
     filter(!str_detect(town, "not defined"))})
   shapes <- reactive({acs5()[!duplicated(acs5()$GEOID) & !str_detect(acs5()$town, "not defined"), c("GEOID", "town")]})
@@ -96,35 +115,60 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       else comma(x)
     }
 
+    # Functions for getting sums and proportions of MOE - https://www.census.gov/content/dam/Census/library/publications/2018/acs/acs_general_handbook_2018_ch08.pdf
+    moe_sum <- function(x) sqrt(sum(x^2))
+    moe_prop <- function(num, den, moe_num, moe_den) {
+      p <- num / den
+      radicand <- moe_num^2 - p^2 * moe_den^2
+      radicand <- ifelse(!is.na(radicand) & radicand < 0,
+                        moe_num^2 + p^2 * moe_den^2, 
+                        radicand)
+      sqrt(radicand) / den * 100
+    }
+    
     # Adds up towns or acs1 by `group` ("GEOID" or "year"): count, pct and its denominator
     summarise_codes <- function(data, group) {
       codes <- codes()
       d <- data |>
         filter(variable %in% codes) |>
         group_by(across(all_of(group))) |>
-        summarise(count = sum(estimate), pct = sum(pct), denom = if ("summary_est" %in% names(data)) first(summary_est) else count / pct * 100,
-                  .groups = "drop")
+        summarise(
+          count = sum(estimate), 
+          count_moe = moe_sum(moe),
+          pct = sum(pct), 
+          denom = if ("summary_est" %in% names(data)) first(summary_est) else count / pct * 100,
+          denom_moe = if ("summary_moe" %in% names(data)) coalesce(first(summary_moe),0) else NA_real_, #changes NA-->0
+          .groups = "drop")
+      
       if (sel$percent_of() != "table") {
         denom_codes <- matching_codes(skip = sel$percent_of())
         denoms <- data |>
           filter(variable %in% denom_codes) |>
           group_by(across(all_of(group))) |>
-          summarise(denom = sum(estimate), .groups = "drop")
+          summarise(denom = sum(estimate), denom_moe = moe_sum(moe), .groups = "drop")
         d <- d |>
-          select(-denom) |>
+          select(-denom, -denom_moe) |>
           left_join(denoms, by = group) |>
           mutate(pct = count / denom * 100)
       }
+
       if (sel$tbl()$of_parent) {
         parent_code <- parent_code()
         d <- data |>
           filter(variable == parent_code) |>
           group_by(across(all_of(group))) |>
-          summarise(denom = sum(estimate), .groups = "drop") |>
-          right_join(select(d, -denom), by = group) |>
+          summarise(denom = sum(estimate), denom_moe = moe_sum(moe), .groups = "drop") |>
+          right_join(select(d, -denom, -denom_moe), by = group) |>
           mutate(pct = count / denom * 100)
       }
-      mutate(d, value = if (shows_percent()) pct else count)
+      d |>
+        mutate(
+          pct_moe = moe_prop(count, denom, count_moe, denom_moe),
+          value = if (shows_percent()) pct else count,
+          moe = if (shows_percent()) pct_moe else count_moe,
+          lower = pmax(value - moe, 0),
+          upper = value + moe
+        )
     }
 
     var_label <- reactive({
@@ -136,7 +180,81 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
     # Every town stays on the map; towns with nobody in the table (0 of 0) are gray
     ct <- reactive({
       left_join(shapes(), summarise_codes(towns(), "GEOID"), by = "GEOID") |>
-        mutate(value = if_else(is.finite(value), value, NA))
+        mutate(value = if_else(is.finite(value), value, NA)) |>
+        mutate(value = if_else(count >= moe, value, NA)) # If MOE is larger than the estimate, set to NA
+    })
+
+    # Reactive vars and outputs for summary panel on Home Tab 
+
+    # title of summary panel 
+    output$card_header <- renderText({
+      var_label()
+    })
+
+    # creates the table of top 3 towns 
+    top_3 <- reactive({
+      ct() |>
+      sf::st_drop_geometry() |>
+      arrange(desc(if (shows_percent()) pct else count)) |>
+      transmute(Town = town, Estimate = comma(count), Percent = pct) |>
+      head(3)
+    })
+
+    # top 3 output
+    output$top_3_towns <- renderTable({
+      top_3()
+    })
+
+    # creates the table of bottom 3 towns
+    bottom_3 <- reactive({
+      ct() |>
+      sf::st_drop_geometry() |>
+      arrange(if (shows_percent()) pct else count) |>
+      transmute(Town = town, Estimate = comma(count), Percent = pct) |>
+      head(3)
+    })
+
+    # bottom 3 output 
+    output$bottom_3_towns <- renderTable({
+      bottom_3()
+    })
+    
+    # finds row for the most recent acs5 year in connecticut 
+    ct_summary <- reactive({
+      summary_panel() |> 
+      filter(geo_name == "Connecticut" & year == acs5_end_year)
+    })
+
+    # ct: either gives % or estimate depending on if its a proportion or a total/median 
+    ct_value <- reactive({
+      dataset <- ct_summary()
+      value <- if (shows_percent()) dataset$pct else dataset$count
+      format_value(value)
+    })
+
+    # ct: formats text output
+    output$ct_sum <- renderText({
+      output <- paste0("Connecticut (", acs5_end_year, "): ", ct_value())
+      output
+    })
+
+    # finds row for the most recent acs5 year in the united states
+    us_summary <- reactive({
+      summary_panel() |> 
+      filter(geo_name == "United States" & year == acs5_end_year)
+    })
+    
+    # us: either gives % or estimate depending on if its a proportion or a total/median 
+    us_value <- reactive({
+      dataset <- us_summary()
+      value <- if (shows_percent()) dataset$pct else dataset$count
+      format_value(value)
+    })
+
+    # us: formats text output
+    output$us_sum <- renderText({
+      output <- paste0("United States (", acs5_end_year, "): ", us_value())
+      output
     })
 
     time_series_data <- reactive({
@@ -165,17 +283,34 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
         mutate(tooltip = paste0(year, ": ", format_value(value)))
     })
 
+    # clone of multi_ts without filter for geos, used for ct & us summary panel stats
+    summary_panel <- reactive({
+      
+      filtered <- acs5_ts |> 
+        mutate(geo_name = trimws(geo_name))
+      
+      summarise_codes(data = filtered, group = c("geo_name", "year")) |>
+        filter(is.finite(value)) |>
+        mutate(tooltip = paste0(year, ": ", format_value(value)))
+    })
+
 
 
     # Map (same as the main Home map; hover also shows the count for percents)
     output$map <- renderLeaflet({
       d <- ct()
+      # A table with no town values (e.g. none published for CT) would crash colorNumeric()
+      validate(need(any(is.finite(d$value)), "The Census publishes no Connecticut town data for this selection."))
       pal <- colorNumeric(palette = "magma", domain = d$value)
       pal_reverse <- colorNumeric(palette = "magma", domain = d$value, reverse = TRUE)
-      labels <- paste0(d$town, ": ", format_value(d$value),
+      labels <- case_when(
+        (d$moe > d$count) ~ paste0(d$town, ": Error Exceeds Estimate"),
+        is.na(d$value) ~ paste0(d$town, ": no data"),
+        .default = paste0(d$town, ": ", format_value(d$value),
                        if (shows_percent()) if_else(is.finite(d$denom),
                                                     paste0(" (", comma(d$count), " of ", comma(d$denom), ")"), ""))
-      labels[is.na(d$value)] <- paste0(d$town[is.na(d$value)], ": no data")
+      )
+      
       leaflet() |>
         addProviderTiles(providers$OpenStreetMap) |>
         addPolygons(data = d,
@@ -206,9 +341,10 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       validate(need(nrow(d) > 0, "No 1-year data for this selection."))
       g <- suppressWarnings(ggplot(d, aes(x = year, y = value)) +
         geom_line(linewidth = 0.8) +
+        geom_ribbon(aes(ymin = lower, ymax = upper), fill = "grey", alpha = 0.2) +
         geom_point(aes(text = tooltip)) +
         theme_minimal() +
-        labs(title = paste0("Statewide Summary: ", var_label()), x = "Year", y = NULL) +
+        labs(title = paste0("CT Over Time: ", var_label()), x = "Year", y = NULL) +
         scale_y_continuous(labels = \(x) format_value(x), limits = c(0, NA)))
       plotly::ggplotly(g, tooltip = "text")
     })
@@ -219,7 +355,7 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
         class = "text-muted small mt-2",
         "Map: ", acs5_end_year - 4, "–", acs5_end_year, " American Community Survey (ACS) ",
         "5-year estimates. These estimates pool five years of survey responses, which makes them reliable ",
-        "for every town in Connecticut. However, these estimates are less current than 1-year ACS data.",
+        "for every town in Connecticut. However, these estimates are less current than 1-year ACS data. Grey regions indicate either no data or a Margin of Error (MOE) that exceeds the estimated value.",
       
       )
     })
@@ -228,12 +364,16 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
     output$multi <- renderPlotly({
       validate(need(nrow(multi_ts()) > 0, "No 5-year data for this selection."))
       g <- suppressWarnings(ggplot(multi_ts(), aes(x = year, y = value)) +
-        geom_line(aes(color = geo_name), linewidth = 0.8) + 
+        geom_ribbon(aes(ymin = lower, ymax = upper, group = geo_name, fill = geo_name), alpha = 0.2) +
+        geom_line(aes(color = geo_name, group = geo_name), linewidth = 0.8) + 
         geom_point(aes(text = tooltip)) +
+        guides(fill = "none") + # need for getting rid of legend bug
         theme_minimal() +
-        labs(title = paste0(var_label()), x = "Year", y = NULL, color = "Location") +
+        labs(title = paste0(var_label()), x = "Year", y = NULL, color = "Location", fill = "Location") +
         scale_y_continuous(labels = \(x) format_value(x), limits = c(0, NA))
       )
+
+      plotly::ggplotly(g, tooltip = "text")
       plotly::ggplotly(g, tooltip = "text")
     })
 
@@ -265,6 +405,6 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       tags$p(class = "text-muted small mt-2", text)
     })
 
-    list(ct = ct, time_series_data = time_series_data, multi_ts = multi_ts, var_label = var_label)
+    list(ct = ct, time_series_data = time_series_data, multi_ts = multi_ts, var_label = var_label, view_data = reactive(input$view_data))
   })
 }
