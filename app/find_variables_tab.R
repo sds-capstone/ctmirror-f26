@@ -49,7 +49,7 @@ find_variables_server <- function(id, glossary, vars) {
         beat = as.character(beat),
         `high priority` = factor(`high priority`)
       ) |> 
-      set_names(c("Code", "Variable", "Table", "Beat", "Cached?"))
+      set_names(c("Code", "Variable", "Table", "Beat", "Already Loaded"))
 
     # Every table stays listed, but these can't be fetched (they're also left out of vars
     # in ingest.R): Puerto Rico tables (code ends in PR) have no Connecticut data, and
@@ -81,7 +81,7 @@ find_variables_server <- function(id, glossary, vars) {
     observe({
       i <- selected_table()
       if (is.null(i)) {
-        updateActionButton(session, "call_api", label = "Download data: Select a row first")
+        updateActionButton(session, "call_api", label = "Download New Data: Select a Row")
         shinyjs::disable("call_api") # makes button unclickable if nothing is selected
       } else if (selected_blocked()) {
         why <- ifelse(str_detect(i, "PR$"), " is a Puerto Rico table with no Connecticut data",

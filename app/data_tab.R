@@ -40,7 +40,7 @@ render_num_dt <- function(df) {
 data_UI <- function(id) {
   ns <- NS(id)
   tagList(
-    card(card_header("Town Data for Maps"), p("Each row represents one Connecticut town from the most recent ACS 5-year estimates. Estimate is the number of people or households (or the median, for medians); Percent is Estimate as a share of Out of."), DT::DTOutput(outputId = NS(id, "town_table"))),
+    card(card_header("Town Data for Map"), p("Each row represents one Connecticut town from the most recent ACS 5-year estimates. Estimate is the number of people or households (or the median, for medians); Percent is Estimate as a share of Out of."), DT::DTOutput(outputId = NS(id, "town_table"))),
     downloadButton(outputId = NS(id, "download_map_data"), label = "Download Data"),
     card(card_header("Statewide Data for Time Series"),
          p("Each row represents a year for all of Connecticut from the ACS 1-year estimates. There is no 2020 release."), DT::DTOutput(outputId = NS(id, "time_series"))),

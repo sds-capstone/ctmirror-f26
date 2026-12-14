@@ -1,9 +1,7 @@
 # Module - Home tab (map and statewide trend)
 # The controls live in the app-wide sidebar (sidebar.R); this module only reads its selection.
 
-# Last year of the ACS 5-year window behind data/acs5.rds (the file has no year column).
-# Update this when the data is refreshed; the map caption reads from it.
-acs5_end_year <- 2024
+# acs5_end_year is computed inside home_server() from the data (see below) so captions update automatically when the data is refreshed.
 
 # Map and time series (go in the tab body)
 home_ui <- function(id) {
@@ -11,7 +9,7 @@ home_ui <- function(id) {
   tagList(
     layout_columns( 
       card(leafletOutput(ns("map")), full_screen = TRUE,), 
-      card(   h3(textOutput(ns("card_header"))),
+            card(h3(textOutput(ns("card_header"))),
               h4("Top 3 Towns"), 
               tableOutput(ns("top_3_towns")), 
               h4("Bottom 3 Towns"), 
@@ -52,7 +50,11 @@ advanced_ui <- function(id, acs5_ts) {
 # sel: the selection returned by sidebar_server() (tbl, picks, percent_of)
 home_server <- function(id, acs5, acs1, acs5_ts, sel) {
 
+  # Latest ACS 5-year window end year, read from the time-series data (has a `year` column) instead of hard-coded. Captions and summary filters read this!
+  acs5_end_year <- max(acs5_ts$year, na.rm = TRUE)
+
   towns <- reactive({acs5() |>
+
     sf::st_drop_geometry() |>
     filter(!str_detect(town, "not defined"))})
   shapes <- reactive({acs5()[!duplicated(acs5()$GEOID) & !str_detect(acs5()$town, "not defined"), c("GEOID", "town")]})
@@ -193,9 +195,8 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
     top_3 <- reactive({
       ct() |>
       sf::st_drop_geometry() |>
-      subset(select = -c(GEOID, denom, value)) |> 
-      arrange(desc(if (shows_percent()) pct else count)) |> 
-      set_names(c("Town", "Estimate", "Percent")) |> 
+      arrange(desc(if (shows_percent()) pct else count)) |>
+      transmute(Town = town, Estimate = comma(count), Percent = pct) |>
       head(3)
     })
 
@@ -208,9 +209,8 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
     bottom_3 <- reactive({
       ct() |>
       sf::st_drop_geometry() |>
-      subset(select = -c(GEOID, denom, value)) |> 
-      arrange(if (shows_percent()) pct else count) |> 
-      set_names(c("Town", "Estimate", "Percent")) |> 
+      arrange(if (shows_percent()) pct else count) |>
+      transmute(Town = town, Estimate = comma(count), Percent = pct) |>
       head(3)
     })
 
