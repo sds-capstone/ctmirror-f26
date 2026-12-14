@@ -18,7 +18,7 @@ home_ui <- function(id) {
               h4(textOutput(ns("us_sum"))),
               actionButton(inputId = ns("view_data"), label = "See Full Dataset")
             ),
-      col_widths= c(8, 4) 
+      col_widths= c(9, 3) 
           ),
     uiOutput(ns("map_caption")),
     plotlyOutput(ns("time_series")),
