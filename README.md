@@ -4,7 +4,7 @@
 
 - Zoe Khan (Sprint 1 Product Owner)
 - Nicole Choi (Sprint 2 Product Owner)
-- Bayansulu (Tulip) Tulepbayeva
+- Bayansulu (Tulip) Tulepbayeva (Sprint 4 Product Owner)
 - Ellie Zdancewic (Sprint 3 Product Owner)
  
 ## Team rules
