@@ -16,7 +16,7 @@ home_ui <- function(id) {
               tableOutput(ns("bottom_3_towns")), 
               h4(textOutput(ns("ct_sum"))),
               h4(textOutput(ns("us_sum"))),
-              actionButton(inputId = ns("view_data"), label = "See Full Dataset")
+              actionButton(inputId = ns("view_data"), label = "See Full Dataset", class = "btn-primary")
             ),
       col_widths= c(9, 3) 
           ),
@@ -43,7 +43,8 @@ advanced_ui <- function(id, acs5_ts) {
     options  = list(plugins = list("remove_button"),
                     placeholder = "Type to search...")
     ),
-    plotlyOutput(ns("multi"))
+    plotlyOutput(ns("multi")),
+    uiOutput(ns("multi_caption"))
   )
 }
 
@@ -375,6 +376,16 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
 
       plotly::ggplotly(g, tooltip = "text")
       plotly::ggplotly(g, tooltip = "text")
+    })
+
+     # Caption for the compare towns tab 
+    output$multi_caption <- renderUI({
+      tags$p(
+        class = "text-muted small mt-2",
+        "Comparative Trend: ", min(multi_ts()$year, na.rm = TRUE), "–", acs5_end_year, " American Community Survey (ACS) ",
+        "5-year estimates. These estimates pool five years of survey responses, which makes them reliable ",
+        "to compare across towns, statewide, and nationally. However, these estimates are less current than 1-year ACS data."
+      )
     })
 
     # Wording follows the selected variable (ad hoc variables may lack 1-year data)
