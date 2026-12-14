@@ -81,7 +81,7 @@ find_variables_server <- function(id, glossary, vars) {
     observe({
       i <- selected_table()
       if (is.null(i)) {
-        updateActionButton(session, "call_api", label = "Download data: Select a row first")
+        updateActionButton(session, "call_api", label = "Download New Data: Select a Row")
         shinyjs::disable("call_api") # makes button unclickable if nothing is selected
       } else if (selected_blocked()) {
         why <- ifelse(str_detect(i, "PR$"), " is a Puerto Rico table with no Connecticut data",
