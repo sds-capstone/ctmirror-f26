@@ -16,6 +16,7 @@ source("home_tab.R")
 source("data_tab.R")
 source("find_variables_tab.R")
 source("about_tab.R")
+source("help_tab.R")
 
 glossary <- read_excel("acs5_2024_variables.xlsx", sheet = "Variable Coding")
 acs5 <- readRDS("data/acs5.rds")
@@ -112,6 +113,9 @@ ui <- page_sidebar(
     ),
     nav_panel(
       "About", value = "about", about_ui("about")
+    ),
+    nav_panel(
+      "Help", value = "help", help_ui("help")
     )
   )
 )
