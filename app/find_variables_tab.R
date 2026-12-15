@@ -48,8 +48,9 @@ find_variables_server <- function(id, glossary, vars, census_key) {
       mutate(
         beat = as.character(beat),
         `high priority` = factor(`high priority`)
-      ) |> 
-      set_names(c("Code", "Variable", "Table", "Beat", "Already Loaded"))
+      ) 
+    
+    display_names <- set_names(c("Code", "Variable", "Table", "Beat", "Already Loaded"))
 
     # Every table stays listed, but these can't be fetched (they're also left out of vars
     # in ingest.R): Puerto Rico tables (code ends in PR) have no Connecticut data, and
@@ -60,7 +61,7 @@ find_variables_server <- function(id, glossary, vars, census_key) {
     # Producing the filterable table using the glossary data frame
     output$table <- renderDT({
       datatable(glossary, filter = "top", selection = "single",
-        colnames = str_to_title(names(glossary)))
+        colnames = str_to_title(names(display_names)))
     })
 
     # Fetch the corresponding table of the row the user clicked on
