@@ -4,21 +4,55 @@
 # acs5_end_year is computed inside home_server() from the data (see below) so captions update automatically when the data is refreshed.
 
 # Map and time series (go in the tab body)
+
 home_ui <- function(id) {
   ns <- NS(id)
   tagList(
-    layout_columns( 
-      card(leafletOutput(ns("map")), full_screen = TRUE,), 
-            card(h3(textOutput(ns("card_header"))),
-              h4("Top 3 Towns"), 
-              tableOutput(ns("top_3_towns")), 
-              h4("Bottom 3 Towns"), 
-              tableOutput(ns("bottom_3_towns")), 
+    # Summary-panel styles: keep the tables inside the card instead of forcing a sideways scrollbar
+    tags$style(HTML("
+      .summary-card h3 { font-size: 1.2rem; line-height: 1.3; overflow-wrap: anywhere; }
+      .summary-card h4 { font-size: 1rem; margin-top: .5rem; }
+      .summary-card table { width: 100%; font-size: .85rem; margin-bottom: .5rem; }
+      .summary-card td, .summary-card th { white-space: normal; overflow-wrap: anywhere; }
+      .summary-card .card-body { overflow-x: hidden; overflow-y: auto; }
+
+      /* Scroll shadows: a soft shadow appears at the top/bottom edge of the summary
+         whenever there is more content to scroll to, and disappears at the ends */
+      .summary-card .card-body {
+        background:
+          linear-gradient(#fff 30%, rgba(255,255,255,0)) center top / 100% 40px no-repeat local,
+          linear-gradient(rgba(255,255,255,0), #fff 70%) center bottom / 100% 40px no-repeat local,
+          radial-gradient(farthest-side at 50% 0, rgba(0,0,0,.18), rgba(0,0,0,0)) center top / 100% 14px no-repeat scroll,
+          radial-gradient(farthest-side at 50% 100%, rgba(0,0,0,.18), rgba(0,0,0,0)) center bottom / 100% 14px no-repeat scroll;
+      }
+
+      /* Always-visible scrollbar (macOS hides scrollbars until you scroll) */
+      .summary-card .card-body::-webkit-scrollbar { width: 8px; }
+      .summary-card .card-body::-webkit-scrollbar-track { background: transparent; }
+      .summary-card .card-body::-webkit-scrollbar-thumb { background: #c9c9c9; border-radius: 4px; }
+      .summary-card .card-body::-webkit-scrollbar-thumb:hover { background: #a0a0a0; }
+      @supports not selector(::-webkit-scrollbar) {
+        .summary-card .card-body { scrollbar-width: thin; scrollbar-color: #c9c9c9 transparent; }
+      }
+    ")),
+    layout_columns(
+      # Both cards use home_card_height (set above home_ui). The map fills its card, so the
+      # height goes on the card, not on leafletOutput. fill = FALSE stops layout_columns
+      # from stretching either card to the row height.
+      card(leafletOutput(ns("map")), height = 500, fill = FALSE, full_screen = TRUE),
+            card(class = "summary-card", height = home_card_height, fill = FALSE,
+              h3(textOutput(ns("card_header"))),
+              h4("Top 3 Towns"),
+              tableOutput(ns("top_3_towns")),
+              h4("Bottom 3 Towns"),
+              tableOutput(ns("bottom_3_towns")),
               h4(textOutput(ns("ct_sum"))),
               h4(textOutput(ns("us_sum"))),
               actionButton(inputId = ns("view_data"), label = "See Full Dataset", class = "btn-primary")
             ),
-      col_widths= c(9, 3) 
+      # Responsive split instead of a fixed 9/3: the summary gets more room on
+      # laptop-width screens (100% zoom) and stacks under the map on small ones
+      col_widths = breakpoints(sm = 12, lg = c(7, 5), xxl = c(8, 4))
           ),
     uiOutput(ns("map_caption")),
     plotlyOutput(ns("time_series")),
@@ -204,7 +238,7 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
     # top 3 output
     output$top_3_towns <- renderTable({
       top_3()
-    })
+    }, width = "100%", spacing = "xs")
 
     # creates the table of bottom 3 towns
     bottom_3 <- reactive({
@@ -218,7 +252,7 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
     # bottom 3 output 
     output$bottom_3_towns <- renderTable({
       bottom_3()
-    })
+    }, width = "100%", spacing = "xs")
     
     # finds row for the most recent acs5 year in connecticut 
     ct_summary <- reactive({
@@ -257,6 +291,21 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       output <- paste0("United States (", acs5_end_year, "): ", us_value())
       output
     })
+
+    # Shared plotly cleanup so titles, axis labels and legends aren't clipped:
+    # automargin grows the margins to fit tick labels, and the top margin leaves room for a wrapped title
+    tidy_plotly <- function(p) {
+      p |>
+        plotly::layout(
+          margin = list(t = 80, r = 10, b = 10, l = 10),
+          xaxis = list(automargin = TRUE),
+          yaxis = list(automargin = TRUE)
+        ) |>
+        plotly::config(responsive = TRUE)
+    }
+
+    # Long variable names run off the plot; wrap them onto multiple lines
+    wrap_title <- function(x, width = 70) str_wrap(x, width)
 
     time_series_data <- reactive({
       summarise_codes(acs1(), "year") |>
@@ -345,9 +394,9 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
         geom_ribbon(aes(ymin = lower, ymax = upper), fill = "grey", alpha = 0.2) +
         geom_point(aes(text = tooltip)) +
         theme_minimal() +
-        labs(title = paste0("CT Over Time: ", var_label()), x = "Year", y = NULL) +
+        labs(title = wrap_title(paste0("CT Over Time: ", var_label())), x = "Year", y = NULL) +
         scale_y_continuous(labels = \(x) format_value(x), limits = c(0, NA)))
-      plotly::ggplotly(g, tooltip = "text")
+      plotly::ggplotly(g, tooltip = "text") |> tidy_plotly()
     })
 
     # Captions: where the numbers come from (one under the map, one under the trend)
@@ -370,12 +419,11 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
         geom_point(aes(text = tooltip)) +
         guides(fill = "none") + # need for getting rid of legend bug
         theme_minimal() +
-        labs(title = paste0(var_label()), x = "Year", y = NULL, color = "Location", fill = "Location") +
+        labs(title = wrap_title(var_label()), x = "Year", y = NULL, color = "Location", fill = "Location") +
         scale_y_continuous(labels = \(x) format_value(x), limits = c(0, NA))
       )
 
-      plotly::ggplotly(g, tooltip = "text")
-      plotly::ggplotly(g, tooltip = "text")
+      plotly::ggplotly(g, tooltip = "text") |> tidy_plotly()
     })
 
      # Caption for the compare towns tab 
