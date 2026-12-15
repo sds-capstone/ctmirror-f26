@@ -36,11 +36,11 @@ home_ui <- function(id) {
       }
     ")),
     layout_columns(
-      # Both cards use home_card_height (set above home_ui). The map fills its card, so the
+      # The map fills its card, so the
       # height goes on the card, not on leafletOutput. fill = FALSE stops layout_columns
       # from stretching either card to the row height.
       card(leafletOutput(ns("map")), height = 500, fill = FALSE, full_screen = TRUE),
-            card(class = "summary-card", height = home_card_height, fill = FALSE,
+            card(class = "summary-card", height = 500, fill = FALSE,
               h3(textOutput(ns("card_header"))),
               h4("Top 3 Towns"),
               tableOutput(ns("top_3_towns")),
