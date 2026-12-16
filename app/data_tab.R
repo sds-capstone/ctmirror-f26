@@ -4,17 +4,17 @@ clean_table <- function(d) {
   d <- d |>
     select(-any_of(c("value", "tooltip", "count_moe", "denom_moe", "pct_moe", "moe"))) |>
     rename(any_of(c(Year = "year", Town = "town", Estimate = "count", `Upper MOE`= "upper", 
-                    `Lower MOE` = "lower", Percent = "pct", `Out of` = "denom"))) |>
+                    `Lower MOE` = "lower", Percent = "pct", `Out Of` = "denom"))) |>
     drop_na()
-  if (all(d$Percent == 100)) d <- select(d, -Percent, -`Out of`)
+  if (all(d$Percent == 100)) d <- select(d, -Percent, -`Out Of`)
   if ("Percent" %in% names(d)) d <- d |> mutate(`Lower MOE` = round(`Lower MOE`,2), `Upper MOE` = round(`Upper MOE`, 2))
   d
 }
 
 render_num_dt <- function(df) {
-  num_cols   <- which(names(df) %in% c("Estimate", "Percent", "Out of", "Upper MOE", "Lower MOE")) - 1
+  num_cols   <- which(names(df) %in% c("Estimate", "Percent", "Out Of", "Upper MOE", "Lower MOE")) - 1
   text_cols  <- setdiff(seq_along(df) - 1, num_cols)
-  comma_cols <- intersect(c("Estimate", "Out of"), names(df))
+  comma_cols <- intersect(c("Estimate", "Out Of"), names(df))
   moe_cols   <- intersect(c("Upper MOE", "Lower MOE"), names(df))
   dt <- DT::datatable(
     df, rownames = FALSE,
@@ -40,7 +40,7 @@ render_num_dt <- function(df) {
 data_UI <- function(id) {
   ns <- NS(id)
   tagList(
-    card(card_header("Town Data for Map"), p("Each row represents one Connecticut town from the most recent ACS 5-year estimates. Estimate is the number of people or households (or the median, for medians); Percent is Estimate as a share of Out of."), DT::DTOutput(outputId = NS(id, "town_table"))),
+    card(card_header("Town Data for Map"), p("Each row represents one Connecticut town from the most recent ACS 5-year estimates. Estimate is the number of people or households (or the median, for medians); Percent is Estimate as a share of Out Of."), DT::DTOutput(outputId = NS(id, "town_table"))),
     downloadButton(outputId = NS(id, "download_map_data"), label = "Download Data"),
     card(card_header("Statewide Data for Time Series"),
          p("Each row represents a year for all of Connecticut from the ACS 1-year estimates. There is no 2020 release."), DT::DTOutput(outputId = NS(id, "time_series"))),
