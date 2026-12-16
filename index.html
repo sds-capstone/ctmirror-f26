@@ -98,7 +98,7 @@ div.csl-indent {
 
 
 <meta name="citation_title" content="Connecticut Mirror Data Dashboard">
-<meta name="citation_abstract" content="The American Community Survey (ACS) is the most detailed public source of demographic and economic data for Connecticut, but the Census Bureau’s existing tools are hard to navigate, offer little historical context, and organize data by county in a state that governs at the town level. We built an interactive tool, in partnership with The Connecticut (CT) Mirror, that makes the ACS data accessible to reporters. We did this by restricting the ACS to Connecticut and its 169 towns, organizing roughly 1,200 concepts into 14 reporting beats, flagging high-priority variables, and displaying historical trends alongside current estimates. Our tool offers a model for adapting large federal datasets to the needs of a specific newsroom.
+<meta name="citation_abstract" content="The American Community Survey (ACS) is the most detailed public source of demographic and economic data for Connecticut, but the Census Bureau’s existing tools are hard to navigate, offer little historical context, and organize data by county in a state that governs at the town level. We built an interactive tool, in partnership with The Connecticut (CT) Mirror, that makes the ACS data accessible to reporters. We did this by restricting the ACS to Connecticut and its 169 towns, organizing roughly 1,200 concepts into 11 reporting beats, flagging high-priority variables, and displaying historical trends alongside current estimates. Our tool offers a model for adapting large federal datasets to the needs of a specific newsroom.
 ">
 <meta name="citation_keywords" content="Connecticut,Census">
 <meta name="citation_author" content="Nicole Choi">
@@ -190,7 +190,7 @@ div.csl-indent {
     <div>
       <div class="abstract">
         <div class="block-title">Abstract</div>
-        <p>The American Community Survey (ACS) is the most detailed public source of demographic and economic data for Connecticut, but the Census Bureau’s existing tools are hard to navigate, offer little historical context, and organize data by county in a state that governs at the town level. We built an interactive tool, in partnership with The Connecticut (CT) Mirror, that makes the ACS data accessible to reporters. We did this by restricting the ACS to Connecticut and its 169 towns, organizing roughly 1,200 concepts into 14 reporting beats, flagging high-priority variables, and displaying historical trends alongside current estimates. Our tool offers a model for adapting large federal datasets to the needs of a specific newsroom.</p>
+        <p>The American Community Survey (ACS) is the most detailed public source of demographic and economic data for Connecticut, but the Census Bureau’s existing tools are hard to navigate, offer little historical context, and organize data by county in a state that governs at the town level. We built an interactive tool, in partnership with The Connecticut (CT) Mirror, that makes the ACS data accessible to reporters. We did this by restricting the ACS to Connecticut and its 169 towns, organizing roughly 1,200 concepts into 11 reporting beats, flagging high-priority variables, and displaying historical trends alongside current estimates. Our tool offers a model for adapting large federal datasets to the needs of a specific newsroom.</p>
       </div>
     </div>
 
@@ -227,9 +227,9 @@ div.csl-indent {
   <li><a href="#reorganizing-the-acs-for-a-newsroom" id="toc-reorganizing-the-acs-for-a-newsroom" class="nav-link" data-scroll-target="#reorganizing-the-acs-for-a-newsroom"><span class="header-section-number">4.1</span> Reorganizing the ACS for a Newsroom</a></li>
   <li><a href="#dashboard-overview" id="toc-dashboard-overview" class="nav-link" data-scroll-target="#dashboard-overview"><span class="header-section-number">4.2</span> Dashboard Overview</a></li>
   <li><a href="#application" id="toc-application" class="nav-link" data-scroll-target="#application"><span class="header-section-number">4.3</span> Application</a></li>
-  <li><a href="#planned-evaluation-with-ct-mirror-reporters" id="toc-planned-evaluation-with-ct-mirror-reporters" class="nav-link" data-scroll-target="#planned-evaluation-with-ct-mirror-reporters"><span class="header-section-number">4.4</span> Planned Evaluation with CT Mirror Reporters</a></li>
+  <li><a href="#usability-testing-with-ct-mirror-reporters" id="toc-usability-testing-with-ct-mirror-reporters" class="nav-link" data-scroll-target="#usability-testing-with-ct-mirror-reporters"><span class="header-section-number">4.4</span> Usability Testing with CT Mirror Reporters</a></li>
   </ul></li>
-  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion"><span class="header-section-number">5</span> Conclusion</a>
+  <li><a href="#sec-conclusion" id="toc-sec-conclusion" class="nav-link" data-scroll-target="#sec-conclusion"><span class="header-section-number">5</span> Conclusion</a>
   <ul class="collapse">
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations"><span class="header-section-number">5.1</span> Limitations</a></li>
   <li><a href="#future-work" id="toc-future-work" class="nav-link" data-scroll-target="#future-work"><span class="header-section-number">5.2</span> Future work</a></li>
@@ -240,7 +240,7 @@ div.csl-indent {
   
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
-</nav>
+<div class="quarto-alternate-notebooks"><h2>Notebooks</h2><ul><li><a href="index-preview.html"><i class="bi bi-journal-code"></i>Article Notebook</a></li></ul></div></nav>
 </div>
 <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
 </div>
@@ -305,7 +305,7 @@ Figure&nbsp;3: Diagram of the tree structure for the ACS5 Concept B22002, “Rec
 <p>Our central goal in creating the Connecticut Mirror Data Dashboard is to balance <em>data accessibility</em> with <em>data comprehensibility</em>. Census data is vast and hierarchically structured, and therefore requires technical domain knowledge to navigate. However, the core audience of the dashboard is non-technical reporters. We produce a streamlined user interface for accessing census variables without flattening or misrepresenting the data. We enact several methodological design choices in order to assist this accessibility-comprehensiveness balance.</p>
 <section id="data-tagging-and-curation" class="level3" data-number="3.1">
 <h3 data-number="3.1" class="anchored" data-anchor-id="data-tagging-and-curation"><span class="header-section-number">3.1</span> Data Tagging and Curation</h3>
-<p>The full 5-Year ACS catalog holds thousands of concepts and subconcepts. These concepts are labeled with alphanumeric codes that are not meaningful in a reporting context. We first filter our dataset to only keep records for the 169 towns in Connecticut. This restriction removes the national scope that makes the Census Bureau’s own tools hard to navigate and aligns the data with the geographic units that Connecticut policy uses. We also removed all census concepts that exclusively dealt with Puerto Rico, which are irrelevant to Connecticut and simple to isolate by their labels. To ease filtering, we manually match all 1,200 concepts with one or multiple of 12 tags derived from CT Mirror reporting beats. For example, we code the concept “Educational Attainment by Employment Status for the Population 25 to 64 Years” with the “Education”, “Economy”, and “Demographic” beat tags (<a href="#fig-qual-tag" class="quarto-xref">Figure&nbsp;4</a>).</p>
+<p>The full 5-Year ACS catalog holds thousands of concepts and subconcepts. These concepts are labeled with alphanumeric codes that are not meaningful in a reporting context. We first filter our dataset to only keep records for the 169 towns in Connecticut. This restriction removes the national scope that makes the Census Bureau’s own tools hard to navigate and aligns the data with the geographic units that Connecticut policy uses. We also removed all census concepts that exclusively dealt with Puerto Rico, which are irrelevant to Connecticut and simple to isolate by their labels. To ease filtering, we manually match all 1,200 concepts with one or more of 12 tags: 11 derived from CT Mirror reporting beats, and a Meta tag for concepts that describe the survey itself, which the dashboard excludes. For example, we code the concept “Educational Attainment by Employment Status for the Population 25 to 64 Years” with the “Education”, “Economy”, and “Demographic” beat tags (<a href="#fig-qual-tag" class="quarto-xref">Figure&nbsp;4</a>).</p>
 <div id="fig-qual-tag" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-qual-tag-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -355,79 +355,264 @@ Figure&nbsp;6: The variable filtering dropdown options for concept B22002. Note 
 </section>
 <section id="sec-results" class="level2" data-number="4">
 <h2 data-number="4" class="anchored" data-anchor-id="sec-results"><span class="header-section-number">4</span> Results</h2>
-<p>The main result of this project is the CT Mirror Census Data Dashboard. In this section, we show how beat coding reshapes the ACS for reporters. We then walk through each tab of the dashboard and the reporting problem it solves. Next, we reproduce the two statistics from our motivating article to show how a reporter uses the tool. Finally, we describe how we will evaluate the dashboard with CT Mirror reporters.</p>
+<p>The main result of this project is the CT Mirror Census Data Dashboard. In this section, we first show how beat coding reshapes the ACS for reporters. We then walk through each tab of the dashboard and the reporting problem it solves. Next, we reproduce the statistics from our motivating article to show how a reporter uses the tool. Finally, we report what we learned from usability testing with four CT Mirror reporters, and the changes we made in response.</p>
 <section id="reorganizing-the-acs-for-a-newsroom" class="level3" data-number="4.1">
 <h3 data-number="4.1" class="anchored" data-anchor-id="reorganizing-the-acs-for-a-newsroom"><span class="header-section-number">4.1</span> Reorganizing the ACS for a Newsroom</h3>
-<p>Beat coding turns the ACS catalog into lists a reporter can browse. <a href="#fig-concepts-table" class="quarto-xref">Figure&nbsp;7</a> shows two features of the reorganized data. First, the beats differ in size. Demographic, Race, Housing, and Economy each contain more than 400 concepts, while Language and Tech contain 31 each. This reflects what the ACS measures, not our coding. Second, the high-priority list shortens what a reporter sees: Human Services shows 6 concepts, not 92. Ten of the eleven reporter-facing beats have at least three high-priority concepts. Tech has none, so it appears in the beat menu only after a reporter fetches a Tech concept from the <strong>Find Variables</strong> tab.</p>
-<div id="fig-concepts-table" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-concepts-table-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/concepts-table.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;7: Number of ACS 5-Year concepts (2024 release) assigned to each beat tag, and the number of high-priority concepts within each beat. A concept can carry several tags, so the beat counts sum to more than the 1,199 unique concepts. Meta concepts describe the survey itself, such as imputation rates, and the dashboard excludes them. The 59 high-priority concepts make up 5% of the catalog."><img src="images/concepts-table.png" class="img-fluid figure-img"></a>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-concepts-table-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7: Number of ACS 5-Year concepts (2024 release) assigned to each beat tag, and the number of high-priority concepts within each beat. A concept can carry several tags, so the beat counts sum to more than the 1,199 unique concepts. Meta concepts describe the survey itself, such as imputation rates, and the dashboard excludes them. The 59 high-priority concepts make up 5% of the catalog.
+<p>Beat coding turns the ACS catalog into lists a reporter can browse. <a href="#tbl-concepts" class="quarto-xref">Table&nbsp;1</a> shows two features of the reorganized data. First, the beats differ in size. Demographic, Race, Housing, and Economy each contain more than 400 concepts, while Language and Tech contain 31 each. This reflects what the ACS measures, not our coding. Second, the high-priority list shortens what a reporter sees: Human Services shows 6 concepts, not 92. Ten of the eleven reporter-facing beats have at least three high-priority concepts. Tech has none, so it appears in the beat menu only after a reporter fetches a Tech concept from the <strong>Find Variables</strong> tab.</p>
+<div class="cell">
+<div id="tbl-concepts" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-concepts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Number of ACS 5-Year concepts (2024 release) assigned to each beat tag, and the number of high-priority concepts within each beat. A concept can carry several tags, so the beat counts sum to more than the 1,199 unique concepts. Meta concepts describe the survey itself, such as imputation rates, and the dashboard excludes them. The 59 high-priority concepts make up 5% of the catalog.
 </figcaption>
+<div aria-describedby="tbl-concepts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Beat</th>
+<th style="text-align: right;">Concepts tagged</th>
+<th style="text-align: right;">High-priority concepts</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Demographic</td>
+<td style="text-align: right;">520</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Race</td>
+<td style="text-align: right;">493</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Housing</td>
+<td style="text-align: right;">459</td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Economy</td>
+<td style="text-align: right;">426</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Income</td>
+<td style="text-align: right;">372</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Immigration</td>
+<td style="text-align: right;">106</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Human Services</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Education</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Health</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Language</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Tech</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Meta (excluded)</td>
+<td style="text-align: right;">111</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Unique total</strong></td>
+<td style="text-align: right;"><strong>1,199</strong></td>
+<td style="text-align: right;"><strong>59</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
 </figure>
 </div>
+<a class="quarto-notebook-link" id="nblink-1" href="index-preview.html">Source: Article Notebook</a></div>
 </section>
 <section id="dashboard-overview" class="level3" data-number="4.2">
 <h3 data-number="4.2" class="anchored" data-anchor-id="dashboard-overview"><span class="header-section-number">4.2</span> Dashboard Overview</h3>
-<p>The dashboard (<a href="#fig-dashboard-overview" class="quarto-xref">Figure&nbsp;8</a>) has a shared sidebar, multiple tabs, and a placeholder tab for future features.</p>
+<p>The dashboard (<a href="#fig-dashboard-overview" class="quarto-xref">Figure&nbsp;7</a>) has a shared sidebar and five tabs: Home, Compare Towns, Find Variables, Data, and About.</p>
 <div id="fig-dashboard-overview" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dashboard-overview-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/dashboard-overview.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;8: The CT Mirror Census Data Dashboard, showing the Home tab with Hispanic or Latino Origin selected. The sidebar on the left holds the beat, variable, and filter selections, and every tab reads from it. The Home tab shows a town map (top) and a statewide trend (bottom), each with a caption naming its data source. In contrast, the Census Business Builder Figure&nbsp;1 asks the user to choose an industry, a geography level, and a primary variable before it shows any data."><img src="images/dashboard-overview.png" class="img-fluid figure-img"></a>
+<a href="images/dashboard-overview.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;7: The CT Mirror Census Data Dashboard, showing the Home tab with Hispanic or Latino Origin selected. The sidebar on the left holds the beat, variable, and filter selections, and every tab reads from it. The Home tab shows a town map with a summary panel listing the three highest and three lowest towns, along with the Connecticut and U.S. values. A statewide trend chart (not shown) sits below the map. In contrast, the Census Business Builder (Figure&nbsp;1) asks the user to choose an industry, a geography level, and a primary variable before it shows any data."><img src="images/dashboard-overview.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dashboard-overview-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8: The CT Mirror Census Data Dashboard, showing the Home tab with Hispanic or Latino Origin selected. The sidebar on the left holds the beat, variable, and filter selections, and every tab reads from it. The Home tab shows a town map (top) and a statewide trend (bottom), each with a caption naming its data source. In contrast, the Census Business Builder <a href="#fig-cbb" class="quarto-xref">Figure&nbsp;1</a> asks the user to choose an industry, a geography level, and a primary variable before it shows any data.
+Figure&nbsp;7: The CT Mirror Census Data Dashboard, showing the Home tab with Hispanic or Latino Origin selected. The sidebar on the left holds the beat, variable, and filter selections, and every tab reads from it. The Home tab shows a town map with a summary panel listing the three highest and three lowest towns, along with the Connecticut and U.S. values. A statewide trend chart (not shown) sits below the map. In contrast, the Census Business Builder (<a href="#fig-cbb" class="quarto-xref">Figure&nbsp;1</a>) asks the user to choose an industry, a geography level, and a primary variable before it shows any data.
 </figcaption>
 </figure>
 </div>
-<p><strong>Sidebar:</strong> The reporter picks a beat and then a variable from searchable dropdowns. Each beat opens on a default variable; for example, the Human Services beat opens on SNAP receipt. Below these, the sidebar builds one filter per table dimension. A Percent of control sets the denominator. For example, with Male and Under 5 years selected, the reporter can choose among the share of everyone, the share of males who are under 5, and the share of under-5s who are male. Medians and indexes cannot be added up.</p>
-<p><strong>Home:</strong> This tab serves the first goal of the project: comparing towns and observing trends. A choropleth map that shades each area by its value displays the selected variable for all 169 towns. Hovering over a town shows the percentage with its count and total, which lets reporters tell a large share of a small town apart from a large share of a large city. Below the map, a line chart plots the same selection statewide from 2005 to 2024.</p>
-<p><strong>Find Variables:</strong> This tab lists all 1,199 concepts with their beat and priority tags in a filterable table. Clicking <strong>Make custom API call</strong> on any row fetches that concept from the census API and adds it to the sidebar. Reporters can reach the whole catalog of variables, which helps this tab fulfill our second goal of showing reporters the full scope of what the ACS offers.</p>
-<p><strong>Data:</strong> This tab shows the town and statewide tables behind the current selection, with CSV downloads. A reporter can check a figure or send it to a graphics editor without leaving the dashboard. A fourth tab, <strong>Advanced</strong>, is a placeholder for future features, namely a comparative time series that is currently in progress.</p>
+<p><strong>Sidebar:</strong> The reporter picks a beat and then a variable from searchable dropdowns. Each beat opens on a default variable; for example, the Human Services beat opens on SNAP receipt. Below these, the sidebar builds one filter per table dimension. A <strong>Percent of</strong> control sets the denominator. For example, with <em>Male</em> and <em>Under 5 years</em> selected, the reporter can choose among the share of everyone, the share of males who are under 5, and the share of under-5s who are male. Medians and indexes cannot be added up, so for these the dashboard shows one line at a time. Every tab reads from the sidebar, so a selection made once carries across the whole dashboard.</p>
+<p><strong>Home:</strong> This tab serves the first goal of the project: comparing towns and observing trends. A choropleth map shades each of the 169 towns by its value for the selected variable. Hovering over a town shows the percentage with its count and total, which lets reporters tell a large share of a small town apart from a large share of a large city. Towns whose margin of error exceeds the estimate are shown in gray rather than shaded. Beside the map, a summary panel lists the three highest and three lowest towns along with the Connecticut and U.S. values, and links to the full table on the Data tab. Below the map, a line chart plots the same selection statewide from 2005 to 2025, using 1-year estimates.</p>
+<p><strong>Compare Towns:</strong> The Home tab shows every town in the latest release and the state over time. This tab joins the two. A reporter picks any set of towns and sees the selected variable for each one alongside Connecticut and the United States, from the 5-year releases ending in 2009, 2014, 2019, and 2024. Because these four releases do not overlap, each point covers a separate five-year period. This is the only place in the dashboard where a single town’s history is visible. It answers questions such as “How has Hartford changed since 2014?”, which neither the Census Bureau’s tables nor the Census Business Builder answers directly.</p>
+<p><strong>Find Variables:</strong> This tab lists all 1,199 concepts with their beat tags in a filterable, keyword-searchable table. An <strong>Already Loaded</strong> column marks the concepts the dashboard has cached. Selecting any other row and clicking <strong>Click to get data for</strong> fetches that concept from the census API and adds it to the sidebar. Because reporters can reach the whole catalog, this tab fulfills our second goal of showing reporters the full scope of what the ACS offers.</p>
+<p><strong>Data:</strong> This tab shows the three tables behind the visualizations (towns for the map, the state over time, and the Compare Towns selection), with sorting and CSV downloads. A reporter can rank towns, check a figure, or send it to a graphics editor without leaving the dashboard.</p>
+<p><strong>About:</strong> This tab explains what the ACS is, how 1-year and 5-year estimates differ, and which estimates feed each table on the Data tab.</p>
 </section>
 <section id="application" class="level3" data-number="4.3">
 <h3 data-number="4.3" class="anchored" data-anchor-id="application"><span class="header-section-number">4.3</span> Application</h3>
-<p>To test whether the dashboard supports real reporting, we reproduce the two statistics that CT Mirror reporter Sasha Allen uses for context on the voter turnout in the 2026 general election <span class="citation" data-cites="allen_ct_2026">(<a href="#ref-allen_ct_2026" role="doc-biblioref">Allen 2026</a>)</span>.</p>
-<p>To understand the Hispanic/Latino demographic in CT, a reporter can select the Race beat and then Hispanic or Latino Origin (concept B03003) and display the percentages on the map (<a href="#fig-hispanic-map" class="quarto-xref">Figure&nbsp;9</a>). Bridgeport (44.8%) and Hartford (44.5%) have the highest shares in the state. New Britain, East Hartford, Windham, Waterbury, and Meriden all exceed 38%. The median town, by contrast, is 6.8% Hispanic or Latino, and 120 of 169 towns fall below 10%. This concentration disappears at coarser geographies. The Census Bureau now reports Connecticut by nine planning regions, and averaging Bridgeport with its suburbs would hide the cities that matter most to a voter turnout story <span class="citation" data-cites="federal_register_change_2022">(<a href="#ref-federal_register_change_2022" role="doc-biblioref">Federal Register 2022</a>)</span>.</p>
+<p>To test whether the dashboard supports real reporting, we reproduce the statistics that CT Mirror reporter Sasha Allen uses for context on voter turnout in the 2026 general election <span class="citation" data-cites="allen_ct_2026">(<a href="#ref-allen_ct_2026" role="doc-biblioref">Allen 2026</a>)</span>.</p>
+<p>The article names Bridgeport as the Connecticut town with the highest Hispanic population. To check this, a reporter can select the Race beat, then Hispanic or Latino Origin (concept B03003), and read the map (<a href="#fig-hispanic-map" class="quarto-xref">Figure&nbsp;8</a>). Bridgeport (44.8%) and Hartford (44.5%) have the highest shares in the state. New Britain, East Hartford, Windham, Waterbury, and Meriden all exceed 38%. The median town, by contrast, is 6.8% Hispanic or Latino, and 120 of 169 towns fall below 10%. This concentration disappears at coarser geographies. The Census Bureau now reports Connecticut by nine planning regions, and averaging Bridgeport with its suburbs would hide the cities that matter most to a voter turnout story <span class="citation" data-cites="federal_register_change_2022">(<a href="#ref-federal_register_change_2022" role="doc-biblioref">Federal Register 2022</a>)</span>.</p>
 <div id="fig-hispanic-map" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-hispanic-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/hispanic-map.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Figure&nbsp;9: Percent of residents who identify as Hispanic or Latino (ACS table B03003), by town, from the ACS 2020-2024 5-Year estimates. Darker shades correspond to higher percentages. Bridgeport, outlined in red, has the highest share in the state at 44.8% (66,803 of 149,153 residents), with Hartford close behind at 44.5%. Most towns are much lower: the median town is 6.8%, and 120 of 169 towns are below 10%."><img src="images/hispanic-map.png" class="img-fluid figure-img"></a>
+<a href="images/hispanic-map.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;8: Percent of residents who identify as Hispanic or Latino (ACS table B03003), by town, from the ACS 2020-2024 5-Year estimates. Darker shades correspond to higher percentages. Bridgeport, outlined in red, has the highest share in the state at 44.8% (66,803 of 149,153 residents), with Hartford close behind at 44.5%. Most towns are much lower: the median town is 6.8%, and 120 of 169 towns are below 10%."><img src="images/hispanic-map.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hispanic-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;9: Percent of residents who identify as Hispanic or Latino (ACS table B03003), by town, from the ACS 2020-2024 5-Year estimates. Darker shades correspond to higher percentages. Bridgeport, outlined in red, has the highest share in the state at 44.8% (66,803 of 149,153 residents), with Hartford close behind at 44.5%. Most towns are much lower: the median town is 6.8%, and 120 of 169 towns are below 10%.
+Figure&nbsp;8: Percent of residents who identify as Hispanic or Latino (ACS table B03003), by town, from the ACS 2020-2024 5-Year estimates. Darker shades correspond to higher percentages. Bridgeport, outlined in red, has the highest share in the state at 44.8% (66,803 of 149,153 residents), with Hartford close behind at 44.5%. Most towns are much lower: the median town is 6.8%, and 120 of 169 towns are below 10%.
 </figcaption>
 </figure>
 </div>
-<p>A reporter can also investigate SNAP receipt similarly: they can select the Human Services beat and open Receipt of Food Stamps/SNAP (concept B22002). Statewide, the share of households receiving SNAP more than doubles from 5.4% in 2005 to 12.0% in 2012, after the 2008 recession (<a href="#fig-snap-ts" class="quarto-xref">Figure&nbsp;10</a>). It peaks at 13.1% in 2016, falls to 11.1% in 2019, and stays near 11.9% from 2021 to 2024. The map adds the local picture: in 2020-2024, receipt is highest in Hartford (37.2%), Waterbury (29.5%), and Windham (28.3%), and Bridgeport’s rate of 23.7% is far above the statewide rate.</p>
+<p>A reporter can investigate SNAP receipt in the same way: they select the Human Services beat and open Receipt of Food Stamps/SNAP. Statewide, the share of households receiving SNAP more than doubles, from 5.4% in 2005 to 12.0% in 2012, after the 2008 recession (<a href="#fig-snap-ts" class="quarto-xref">Figure&nbsp;9</a>). It peaks at 13.1% in 2016, falls to 11.1% in 2019, and stays near 12% from 2021 to 2025. The map adds the local picture: in 2020-2024, receipt is highest in Hartford (37.2%), Waterbury (29.5%), and Windham (28.3%), and Bridgeport’s rate of 23.7% is about twice the statewide rate.</p>
 <div id="fig-snap-ts" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-snap-ts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/snap-ts.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Figure&nbsp;10: Percent of Connecticut households who have received Food Stamps/SNAP in the past year (ACS concept B22002), statewide, 2005-2024, from ACS 1-Year estimates. The y-axis shows the percent of households, and the x-axis shows the survey year. The rate more than doubles between 2005 and 2012, peaks at 13.1% in 2016, and holds near 12% after 2021. 2020 is missing because the Census Bureau did not publish standard 1-year estimates that year [@bureau_changes_nodate]."><img src="images/snap-ts.png" class="img-fluid figure-img"></a>
+<a href="images/snap-ts.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Figure&nbsp;9: Percent of Connecticut households that received Food Stamps/SNAP in the past 12 months (ACS concept B22003), statewide, 2005-2025, from ACS 1-Year estimates, as shown on the Home tab. The shaded band shows the margin of error. The rate more than doubles between 2005 and 2012, peaks at 13.1% in 2016, and holds near 12% from 2021 to 2025. 2020 is missing because the Census Bureau did not publish standard 1-year estimates that year [@bureau_changes_nodate]."><img src="images/snap-ts.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-snap-ts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10: Percent of Connecticut households who have received Food Stamps/SNAP in the past year (ACS concept B22002), statewide, 2005-2024, from ACS 1-Year estimates. The y-axis shows the percent of households, and the x-axis shows the survey year. The rate more than doubles between 2005 and 2012, peaks at 13.1% in 2016, and holds near 12% after 2021. 2020 is missing because the Census Bureau did not publish standard 1-year estimates that year <span class="citation" data-cites="bureau_changes_nodate">(<a href="#ref-bureau_changes_nodate" role="doc-biblioref">Bureau, n.d.-a</a>)</span>.
+Figure&nbsp;9: Percent of Connecticut households that received Food Stamps/SNAP in the past 12 months (ACS concept B22003), statewide, 2005-2025, from ACS 1-Year estimates, as shown on the Home tab. The shaded band shows the margin of error. The rate more than doubles between 2005 and 2012, peaks at 13.1% in 2016, and holds near 12% from 2021 to 2025. 2020 is missing because the Census Bureau did not publish standard 1-year estimates that year <span class="citation" data-cites="bureau_changes_nodate">(<a href="#ref-bureau_changes_nodate" role="doc-biblioref">Bureau, n.d.-a</a>)</span>.
 </figcaption>
 </figure>
 </div>
-<p>The statewide line and the town map answer different questions. The line shows how Connecticut changes over time, and the map shows where each town stands now. The dashboard does not yet show how a single town’s trend compares with the state’s. We return to this in future works.</p>
-<p>In both applications above, the reporter reaches the desired statistic in two or three selections, using beat and concept names rather than complicated codes. The dashboard also gives further context to the article: how each town compares with the rest of the state, and how the current statewide value fits a 20-year trend. Neither the Census Bureau’s table nor the Census Business Builder shows both views together.</p>
+<p>The statewide line and the town map answer different questions: the line shows how Connecticut changes over time, and the map shows where each town stands now. Neither tells a reporter whether a particular town is moving with the state. The article makes exactly this kind of claim: Bridgeport and New London, despite sharp gains in turnout, “have also seen decreases in people enrolled in the Supplemental Nutrition Assistance Program” <span class="citation" data-cites="allen_ct_2026">(<a href="#ref-allen_ct_2026" role="doc-biblioref">Allen 2026</a>)</span>. To check it, the reporter adds both cities on the Compare Towns tab (<a href="#fig-snap-compare" class="quarto-xref">Figure&nbsp;10</a>), with Hartford for reference. SNAP data at the town level begins with the 2010-2014 release. Between 2010-2014 and 2020-2024, Bridgeport’s share falls from 27.4% to 23.7%, and New London’s falls from 31.7% to 21.5%. Over the same period the Connecticut rate stays near 12% (11.6% to 11.8%). The dashboard supports the article’s claim, and it adds a detail the article leaves out. In New London, the number of households receiving SNAP fell, from 3,244 to 2,533. In Bridgeport, the count barely changed (13,726 to 13,417); the share fell because the city’s total number of households grew from about 50,000 to about 56,600. Hovering over each town on the Home map shows these counts, and the Data tab lists them.</p>
+<div id="fig-snap-compare" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-snap-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/snap-compare-towns.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Figure&nbsp;10: The Compare Towns tab showing the percent of households that received Food Stamps/SNAP in the past 12 months (ACS concept B22003) for Bridgeport, New London, and Hartford, compared with Connecticut and the United States. Points are the 5-Year estimates for 2010-2014, 2015-2019, and 2020-2024, and shaded bands show margins of error. Bridgeport falls from 27.4% to 23.7% and New London from 31.7% to 21.5%, while Connecticut and the U.S. hold near 12%. Hartford stays the highest of the three cities, at 37.2% in 2020-2024."><img src="images/snap-compare-towns.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-snap-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10: The Compare Towns tab showing the percent of households that received Food Stamps/SNAP in the past 12 months (ACS concept B22003) for Bridgeport, New London, and Hartford, compared with Connecticut and the United States. Points are the 5-Year estimates for 2010-2014, 2015-2019, and 2020-2024, and shaded bands show margins of error. Bridgeport falls from 27.4% to 23.7% and New London from 31.7% to 21.5%, while Connecticut and the U.S. hold near 12%. Hartford stays the highest of the three cities, at 37.2% in 2020-2024.
+</figcaption>
+</figure>
+</div>
+<p>In each of these applications, the reporter reaches the statistic in two or three selections, using beat and concept names rather than census codes. The dashboard also gives context the article does not: how each town compares with the rest of the state, and how its current value fits a longer trend. Neither the Census Bureau’s tables nor the Census Business Builder shows these views together.</p>
 </section>
-<section id="planned-evaluation-with-ct-mirror-reporters" class="level3" data-number="4.4">
-<h3 data-number="4.4" class="anchored" data-anchor-id="planned-evaluation-with-ct-mirror-reporters"><span class="header-section-number">4.4</span> Planned Evaluation with CT Mirror Reporters</h3>
-<p>We have not yet tested the dashboard with its intended users. Before the final draft, we plan to run a usability study with 4 CT Mirror reporters. In sessions of about 20 to 30 minutes, each reporter completes a set of tasks drawn from real reporting needs, for example:</p>
+<section id="usability-testing-with-ct-mirror-reporters" class="level3" data-number="4.4">
+<h3 data-number="4.4" class="anchored" data-anchor-id="usability-testing-with-ct-mirror-reporters"><span class="header-section-number">4.4</span> Usability Testing with CT Mirror Reporters</h3>
+<p>On December 4, 2026, we tested the dashboard with four CT Mirror reporters from different beats: Sandy Battulga (Hartford), Theo Peck-Suzuki (education), P.R. Lockhart (business), and Laura Tillman (immigration and human services). Each session lasted about 15 minutes over Zoom. After a short tour of the dashboard, the reporter shared their screen and thought aloud while completing three tasks:</p>
 <ol type="1">
-<li><strong>Town comparison:</strong> “Which five towns have the highest share of Hispanic or Latino residents?”</li>
-<li><strong>Historical trend:</strong> “How has the statewide share of households receiving SNAP changed since 2010?”</li>
-<li><strong>Variable discovery:</strong> “Find one variable on your beat that you have not used before, and add it to the map.” For each task, we record whether the reporter completes it and how long it takes. If time allows, we compare the results with the same tasks on data.census.gov. We end each session with open-ended questions about what is confusing, what is missing, and whether the reporter would use the dashboard in their own work.</li>
+<li><strong>Town comparison:</strong> “Which three towns have the largest percentages of children under the age of five?”</li>
+<li><strong>Town history:</strong> “What was the median value of a home in Salisbury in 2019? Did that change in 2024, and if so, how?”</li>
+<li><strong>Variable discovery:</strong> “Find a variable relevant to a recent story, fetch it from the Find Variables tab, and describe what you notice on the Home tab.”</li>
 </ol>
+<p>Two reporters had trouble sharing their screens on work laptops, which shortened their sessions, so only Theo and Laura reached Task 3. <a href="#tbl-usability" class="quarto-xref">Table&nbsp;2</a> summarizes how each reporter did. At the time of testing, the Compare Towns tab was labeled <em>Comparative Time Series</em>, and the Home tab had no summary panel.</p>
+<div id="tbl-usability" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-usability-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Task completion by reporter. “Prompted” means the moderator pointed the reporter to the variable or tab; “–” means the reporter did not complete the step or did not reach the task. <sup>a</sup>A display bug hid part of Theo’s sidebar, so the moderator suggested he choose a beat first. <sup>b</sup>Laura asked the moderator to confirm it was the right tab.
+</figcaption>
+<div aria-describedby="tbl-usability-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Step</th>
+<th style="text-align: center;">Sandy</th>
+<th style="text-align: center;">Theo</th>
+<th style="text-align: center;">P.R.</th>
+<th style="text-align: center;">Laura</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Task 1:</strong> Found the <em>Sex by Age</em> variable without help</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓<sup>a</sup></td>
+<td style="text-align: center;">Prompted</td>
+<td style="text-align: center;">Prompted</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Went to the Data tab for a ranking without help</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">Prompted</td>
+<td style="text-align: center;">Prompted</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gave the correct answer (East Granby, Franklin, Sterling)</td>
+<td style="text-align: center;">✓ (map)</td>
+<td style="text-align: center;">✓ (map)</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">✓ (table)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Task 2:</strong> Selected the Median Value variable</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Found the time series tab without help</td>
+<td style="text-align: center;">Prompted</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓<sup>b</sup></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Gave the correct answer ($494,500 → $763,700)</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Task 3:</strong> Found a relevant variable by keyword search</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">✓</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>The town history task was fast; the town ranking task was not.</strong> Three of the four reporters answered each of the first two tasks correctly. Theo and Laura finished Task 2 quickly, and Theo called choosing towns on the time series tab “very straightforward.” Task 1 was harder, for two reasons. First, reporters had trouble finding the variable. They searched for “age,” “children,” and “under five,” and none of these led to the census concept <em>Sex by Age</em>. Laura and P.R. needed a prompt to open it, and every reporter had to clear a default <em>Male</em> filter before the map showed all children. Second, ranking towns required the Data tab. Sandy and Theo answered by hovering over the darkest towns on the map. Only Laura went to the Data tab on her own, and P.R. asked whether a list of towns existed anywhere in the dashboard. Two reporters suggested a ranked list of towns next to the map.</p>
+<p><strong>Navigation made sense once reporters learned it.</strong> As Sandy put it, “once you know where everything is, it is very navigable,” but it “takes some clicking around” to get there. She found the name <em>Comparative Time Series</em> unclear, and Laura, who found the right tab, wanted confirmation that it was correct. Reporters also tried to click on towns on the map and in the Data tables to get more detail, and Laura asked whether the map could stay centered on Connecticut.</p>
+<p><strong>Technical vocabulary got in the way.</strong> Laura asked what an API call was and whether Find Variables included data from outside the census. She also suggested hiding the alphanumeric concept codes from reporters. Theo tried to fetch a disability variable that the dashboard had already cached, because the “High Priority” column did not tell him it was loaded, and the fetch disconnected from the server. P.R. could not tell what “Median Value (Dollars)” measured until she was told it referred to homes, because she had picked the variable without first choosing the Housing beat.</p>
+<p><strong>The dashboard surfaced data reporters were not looking for.</strong> This supports our second goal. In Task 3, Theo searched for “disability,” a topic he was not sure the census covered, and used the <strong>Percent of</strong> control on his own to narrow the result to school-age children. He noted that the trend he found was “in line with what the state itself has been reporting.” Laura explored Hispanic or Latino origin by specific origin and learned that Windham has a larger Puerto Rican and Mexican population than she had realized. In written feedback afterward, she said the dashboard “revealed interesting demographic data and trends, some of which I wouldn’t have even thought to look for.” Theo said that keyword search “was helpful, since I’m not intimately familiar with every variable that the ACS [offers].” P.R., who mostly covers monthly and quarterly business data that the ACS does not collect, wrote that the dashboard “has a good variety of data that could be useful to me in stories/my broader reporting.” Laura’s session also exposed a labeling problem in concept B03001, where the second-level origin dropdown lists countries under the wrong region.</p>
+<p><strong>Speed matters on deadline.</strong> Laura said that on deadline she would give the tool about two minutes before turning to the census website, a search engine, or an AI assistant. She saw the dashboard’s main value in finding story ideas rather than looking up a single number quickly, and she suggested a short guide with examples of the form “if you’re looking for X, do this.”</p>
+<p><strong>Revisions.</strong> We made five changes in response:</p>
+<ul>
+<li>Each variable now opens on a view that includes everyone: default filters skip Sex and Age dimensions. The concept <em>Sex by Age</em> now appears as <em>Sex</em>, and the sidebar offers a separate <em>Age</em> variable, so a search for “age” finds it.</li>
+<li>A summary panel of the top three and bottom three towns now sits beside the Home map.</li>
+<li>The time series tab is now <strong>Compare Towns</strong>, with a one-line description of what it shows.</li>
+<li>Find Variables no longer uses “API” or “High Priority” in its interface.</li>
+<li>Variable names say what they measure: “Median Value (Dollars)” is now “Median Home Value (Dollars)” in the sidebar, chart titles, and downloads.</li>
+</ul>
+<p>We also added the About tab, and we are adding a tutorial and a Help tab, in response to Laura’s request for a short guide that greets new users. We return to the remaining suggestions, such as fuzzy search and clickable towns, in <a href="#sec-conclusion" class="quarto-xref">Section&nbsp;5</a>.</p>
+<p>With four participants, these results show where the interface is unclear, not how often each problem occurs. Every reporter also received a tour from a team member immediately before testing, which a reporter opening the dashboard alone would not have.</p>
 </section>
 </section>
-<section id="conclusion" class="level2" data-number="5">
-<h2 data-number="5" class="anchored" data-anchor-id="conclusion"><span class="header-section-number">5</span> Conclusion</h2>
+<section id="sec-conclusion" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="sec-conclusion"><span class="header-section-number">5</span> Conclusion</h2>
 <blockquote class="blockquote">
 <p>Conclusion: What are the limitations of your work? What are some next steps that someone (either you or another research group) should consider in attempting to further your work? Remind us one last time about what you did.</p>
 </blockquote>

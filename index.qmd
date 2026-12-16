@@ -1,0 +1,267 @@
+---
+title: Connecticut Mirror Data Dashboard
+author:
+  - name: Nicole Choi 
+    corresponding: true
+    email: nchoi@smith.edu
+    roles:
+      - SDS-410 Student Developer
+    affiliations:
+      - Smith College
+  - name: Zoe Khan 
+    corresponding: true
+    email: zkhan@smith.edu
+    roles:
+      - SDS-410 Student Developer
+    affiliations:
+      - Smith College
+  - name: Bayansulu Tulepbayeva 
+    corresponding: true
+    email: btulepbayeva@smith.edu
+    roles:
+      - SDS-410 Student Developer
+    affiliations:
+      - Smith College
+  - name: Ellie Zdancewic 
+    corresponding: true
+    email: ezdancewic@smith.edu
+    roles:
+      - SDS-410 Student Developer
+    affiliations:
+      - Smith College
+keywords:
+  - Connecticut
+  - Census
+abstract: |
+  The American Community Survey (ACS) is the most detailed public source of demographic and economic data for Connecticut, but the Census Bureau’s existing tools are hard to navigate, offer little historical context, and organize data by county in a state that governs at the town level. We built an interactive tool, in partnership with The Connecticut (CT) Mirror, that makes the ACS data accessible to reporters. We did this by restricting the ACS to Connecticut and its 169 towns, organizing roughly 1,200 concepts into 11 reporting beats, flagging high-priority variables, and displaying historical trends alongside current estimates. Our tool offers a model for adapting large federal datasets to the needs of a specific newsroom. 
+date: last-modified
+bibliography: references.bib
+number-sections: true
+---
+
+## Introduction
+
+The Connecticut (CT) Mirror is a Pulitzer Prize-winning non-profit newspaper based in Hartford, Connecticut [@pazniokas_ct_2026]. Through careful reporting of issues spanning immigration, economics, criminal justice, and public health, the CT Mirror fills a crucial gap in state policy reporting in Connecticut. Beat reporters frequently integrate Connecticut census data in their reporting to provide context on housing trends, education outcomes, and demographic statistics. However, CT Mirror reporters lack the technical background to make full use of this rich dataset. In one article published in November, 2026, CT Mirror reporter Sasha Allen referenced two specific census demographic statistics—Hispanic or Latino Origin, and Receipt of Food Stamps—to provide context on voter turnout in the 2026 general election [@allen_ct_2026]. Throughout this paper, we will use these two census variables as examples to tie our work back to a real-life use case.
+
+Though some census data is currently being integrated into CT Mirror reporting, not all reporters have the technical background to make full use of this rich dataset. According to CT Mirror reporter Angela Eichhorst, reporters “want to be able to look at historical trends and also compare town by town but they don't know how to use the US 5-year census data estimates.” Furthermore some “reporters don't necessarily know all of the data that is available to them to look at” [@angela_eichhorst_connecticut_2026]. Therefore, the goals of the CT Mirror Census Data Dashboard are twofold: first, to provide a user-friendly simplified tool to engage with historical and town-by-town census data, and second, to introduce reporters to the full scope of census data available. 
+
+### Relevant work
+
+Due to the high-visibility and government sponsorship of the U.S. Census, there already exist several modes of access to Census data. The Census Bureau publishes its American Consumer Survey microdata as interactive and filterable spreadsheets, accessible on its website. [@us_census_bureau_american_2026] However, effective use of these spreadsheets requires significant background knowledge on Census variables, and it is not accessible to the average user. Additionally, while the raw data is accessible from the interactive spreadsheets, there are no visualizations. 
+
+Alternatively, the Census Bureau publishes a data analytics tool called the Census Business Builder [@us_census_bureau_census_2026]. This dashboard, geared towards small business owners, visualizes census data across a variety of geographies, breaking it down by a primary and secondary variable as well as a demographic filter. @fig-cbb shows a screenshot of the Census Business Builder user interface with one primary variable selected at the county level. But while the Census Business Builder is comprehensive, it does not fit the specific needs of the CTMirror newsroom. The dashboard has a steep learning curve and is not intuitive for a non-technical user. Additionally, it is not built for a Connecticut-specific use case. The Census Business Builder has data on the state, county, and town level. Connecticut, however, doesn’t make legislative decisions on the county level, making State and Town the only necessary geographies for this region [@angela_eichhorst_connecticut_2026]. Finally, the Census Business Builder does not provide historical time-series data. 
+
+![Census Business Builder home screen. Note the multiple pop-ups and low data-ink ratio.](images/cbb_image.png){#fig-cbb}
+
+### Our Contribution
+
+This paper presents a new user-friendly, interactive Census Data tool that is specifically tailored to the needs of reporters in Connecticut. Unlike existing Census data exploration tools, the Connecticut Mirror Data Dashboard delivers a time-series analysis of variable trends over time. Additionally, the final dashboard is streamlined to provide reporters with the most relevant information as quickly as possible, and leaving out details that would contribute to user confusion. 
+
+## Data {#sec-data}
+
+The U.S. Census Bureau authors the American Community Survey (ACS), a publicly available data set used widely by the government (and other stakeholders) to understand citizens and make data-driven decisions. It comprises an ongoing survey started in 2005 to collect information about demographics, education, economics, housing, and more, from sampled households across the country [@us_census_bureau_american_2026]. @fig-survey shows an example of the raw survey questions from 2026. About 3.5 million residential addresses are sampled yearly [@us_census_bureau_american_2026-1]. There are different types of ACS releases, including 1-Year Estimates, which contains 12-month data for areas with populations of 65,000+ individuals, and 5-Year Estimates, which merges 60-month data for areas of all population sizes [@us_census_bureau_american_2026-1].
+
+![ Informational ACS survey sample from 2026 [@bureau_sample_nodate]. Question 5 asks the survey respondent about Hispanic/Latino origin, which corresponds to the census concept B03003.](images/survey-image.png){#fig-survey}
+
+All ACS data covers four main categories: Social Characteristics, Housing Characteristics, Economic Characteristics, Demographic and Housing Estimates [@us_census_bureau_american_2026]. The ACS organizes its data as a tree (@fig-treediagram). Concepts form branches and name a broad table topic. Each concept divides into subconcepts that break the topic down by categories, such as age group, race, or sex. The leaves are individual variables, each of which holds one estimate. The full ACS contains approximately 1,200 concepts and 28,500 subconcepts. 
+
+![Diagram of the tree structure for the ACS5 Concept B22002, “Receipt of Food Stamps/SNAP in the Past 12 Months by Presence of Children Under 18 Years by Household Type for Households”. Each leaf-shaped node holds one estimate and one margin of error. The tree structure for family structure and Male/Female householder is duplicated for the three other branches, producing sixteen total estimates for this concept.](images/ctmirrortreediagram.png){#fig-treediagram}
+
+## Methods {#sec-methods}
+
+Our central goal in creating the Connecticut Mirror Data Dashboard is to balance _data accessibility_ with _data comprehensibility_. Census data is vast and hierarchically structured, and therefore requires technical domain knowledge to navigate. However, the core audience of the dashboard is non-technical reporters. We produce a streamlined user interface for accessing census variables without flattening or misrepresenting the data. We enact several methodological design choices in order to assist this accessibility-comprehensiveness balance. 
+
+### Data Tagging and Curation
+
+The full 5-Year ACS catalog holds thousands of concepts and subconcepts. These concepts are labeled with alphanumeric codes that are not meaningful in a reporting context. We first filter our dataset to only keep records for the 169 towns in Connecticut. This restriction removes the national scope that makes the Census Bureau’s own tools hard to navigate and aligns the data with the geographic units that Connecticut policy uses. We also removed all census concepts that exclusively dealt with Puerto Rico, which are irrelevant to Connecticut and simple to isolate by their labels. To ease filtering, we manually match all 1,200 concepts with one or more of 12 tags: 11 derived from CT Mirror reporting beats, and a Meta tag for concepts that describe the survey itself, which the dashboard excludes. For example, we code the concept “Educational Attainment by Employment Status for the Population 25 to 64 Years” with the “Education”, “Economy”, and “Demographic” beat tags (@fig-qual-tag).
+
+![A subset of the 2024 5-Year ACS glossary. Concepts are tagged with one or multiple qualitative tags relating to their content. The 28,000 census subconcepts are also coded with qualitative tags according to their parent concept.](images/qual-tag.png){#fig-qual-tag}
+
+Though qualitatively tagging assists in associating census concepts with their reporter beat, it does not reduce the sheer number of ACS concepts in each beat. High quantities of variables pose a technical challenge in terms of wait times for API calls, and make for an overwhelming visual user experience. We pare down the full 1,200 ACS concepts into a list of 59 “High Priority” concepts, ascertained in conversation with CT Mirror stakeholders to capture basic demographic statistics such as sex, race, age, and citizenship. We ensure each beat covered by the CT Mirror is served by at least three high-priority variables to provide breadth across subjects. 
+
+Using our high-priority variable tags and the glossary of census concepts, we make successive API calls for each Connecticut town to cache the most important variables of interest. Data caching is the primary method for ensuring the dashboard has a fast response time. We also integrate our qualitative tagging and data cleaning into the dashboard to remain user-friendly and avoid complicated labels. 
+
+### A Filterable Hierarchical Structure
+
+ACS tables are structured as “trees” with multiple nested variable breakdowns. For example, variables on Household Type and Children are nested beneath the Receipt of SNAP Benefits variable. To wrangle this complex data hierarchy, we create a flat lookup table that describes the shape of the “tree,” with each leaf associated with its specific dimensions (@fig-table_dimensions in appendix). @fig-treediagram-methods displays the association between tree level and its dimension label for concept B22002. We drop parent totals and repeated-total rows, so each row in the lookup table corresponds to one leaf in the tree. This ensures that each row is a non-overlapping category that is safe to sum.
+
+![Diagram of the tree structure for the 5-Year ACS concept B22002, “Receipt of Food Stamps/SNAP in the Past 12 Months by Presence of Children Under 18 Years by Household Type for Households.” Each sub-level of the tree is mapped to one column in the lookup table corresponding to dimension 1, 2, 3, or 4. ](images/ctmirrortreediagram_methods.png){#fig-treediagram-methods}
+
+We then use a custom function to create human-readable labels corresponding with the original subconcept names. This wrangling allows us to create a sidebar with the ability to filter by dimension using dropdown menus (@fig-snap-dropdown). Additional custom functions use our lookup table to translate the user’s dropdown selections into the exact set of relevant leaves. Our dashboard then sums those leaves’ estimates into the count, percent, and denominator columns shown on the visualizations for each town or year.
+
+![The variable filtering dropdown options for concept B22002. Note the separate dropdown options for all four levels of the tree. In this example, the user has made a choice for the first three, and is choosing to filter to either a Male householder or a Female householder. ](images/SNAP_dropdown.png){#fig-snap-dropdown}
+
+### Aggregation Logic for Non-Additive Quantities 
+
+The majority of the ACS census variables are raw counts, meaning they can be split into their individual leaves and added back together to create estimates for the desired dimensions. A “Percent of” filter also lets users reframe the denominator (for example, viewing “Male 15-17 years old” as a share out of the whole population, out of all men, or out of all 15-17 year olds). However, some variables take different forms, such as medians, means, per capita, aggregates, Gini inequality scores, and indexes. For non-additive variables, we display one line at a time instead of a sum in order to preserve the statistical meaning.
+
+### Software
+
+We produced code in R version 4.5.1. We used the packages `shiny` and `bslib` to construct an interactive website, `tidycensus` for API calls, `tigris` for shapefiles, and `leaflet` and `plotly` for mapping and charting.
+
+## Results {#sec-results}
+
+The main result of this project is the CT Mirror Census Data Dashboard. In this section, we first show how beat coding reshapes the ACS for reporters. We then walk through each tab of the dashboard and the reporting problem it solves. Next, we reproduce the statistics from our motivating article to show how a reporter uses the tool. Finally, we report what we learned from usability testing with four CT Mirror reporters, and the changes we made in response.
+
+### Reorganizing the ACS for a Newsroom
+
+Beat coding turns the ACS catalog into lists a reporter can browse. @tbl-concepts shows two features of the reorganized data. First, the beats differ in size. Demographic, Race, Housing, and Economy each contain more than 400 concepts, while Language and Tech contain 31 each. This reflects what the ACS measures, not our coding. Second, the high-priority list shortens what a reporter sees: Human Services shows 6 concepts, not 92. Ten of the eleven reporter-facing beats have at least three high-priority concepts. Tech has none, so it appears in the beat menu only after a reporter fetches a Tech concept from the **Find Variables** tab. 
+
+```{r}
+#| label: tbl-concepts
+#| tbl-cap: "Number of ACS 5-Year concepts (2024 release) assigned to each beat tag, and the number of high-priority concepts within each beat. A concept can carry several tags, so the beat counts sum to more than the 1,199 unique concepts. Meta concepts describe the survey itself, such as imputation rates, and the dashboard excludes them. The 59 high-priority concepts make up 5% of the catalog."
+#| echo: false
+#| message: false
+#| warning: false
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(knitr)
+
+# One row per ACS concept (table), with comma-separated beat tags and a yes/no priority flag
+coding <- read_excel("../app/acs5_2024_variables.xlsx", sheet = "Variable Coding") |>
+  mutate(high_priority = str_to_lower(str_trim(`high priority`)) == "yes")
+
+fmt <- function(x) formatC(x, format = "d", big.mark = ",")
+
+# A concept tagged with several beats counts once in each of them
+by_beat <- coding |>
+  separate_longer_delim(beat, delim = ",") |>
+  mutate(beat = str_to_title(str_trim(beat))) |>
+  group_by(beat) |>
+  summarise(
+    concepts = n_distinct(table),
+    high_priority = n_distinct(table[high_priority]),
+    .groups = "drop"
+  ) |>
+  arrange(beat == "Meta", desc(concepts)) |>       # Meta last, then largest first
+  mutate(
+    beat = if_else(beat == "Meta", "Meta (excluded)", beat),
+    across(c(concepts, high_priority), fmt)
+  )
+
+# Totals count each concept once, however many beats it carries
+total <- tibble(
+  beat = "**Unique total**",
+  concepts = paste0("**", fmt(n_distinct(coding$table)), "**"),
+  high_priority = paste0("**", fmt(n_distinct(coding$table[coding$high_priority])), "**")
+)
+
+bind_rows(by_beat, total) |>
+  kable(
+    col.names = c("Beat", "Concepts tagged", "High-priority concepts"),
+    align = c("l", "r", "r")
+  )
+```
+
+### Dashboard Overview 
+
+The dashboard (@fig-dashboard-overview) has a shared sidebar and five tabs: Home, Compare Towns, Find Variables, Data, and About.
+
+![The CT Mirror Census Data Dashboard, showing the Home tab with Hispanic or Latino Origin selected. The sidebar on the left holds the beat, variable, and filter selections, and every tab reads from it. The Home tab shows a town map with a summary panel listing the three highest and three lowest towns, along with the Connecticut and U.S. values. A statewide trend chart (not shown) sits below the map. In contrast, the Census Business Builder (@fig-cbb) asks the user to choose an industry, a geography level, and a primary variable before it shows any data.](images/dashboard-overview.png){#fig-dashboard-overview}
+
+**Sidebar:** The reporter picks a beat and then a variable from searchable dropdowns. Each beat opens on a default variable; for example, the Human Services beat opens on SNAP receipt. Below these, the sidebar builds one filter per table dimension. A **Percent of** control sets the denominator. For example, with *Male* and *Under 5 years* selected, the reporter can choose among the share of everyone, the share of males who are under 5, and the share of under-5s who are male. Medians and indexes cannot be added up, so for these the dashboard shows one line at a time. Every tab reads from the sidebar, so a selection made once carries across the whole dashboard.
+
+**Home:** This tab serves the first goal of the project: comparing towns and observing trends. A choropleth map shades each of the 169 towns by its value for the selected variable. Hovering over a town shows the percentage with its count and total, which lets reporters tell a large share of a small town apart from a large share of a large city. Towns whose margin of error exceeds the estimate are shown in gray rather than shaded. Beside the map, a summary panel lists the three highest and three lowest towns along with the Connecticut and U.S. values, and links to the full table on the Data tab. Below the map, a line chart plots the same selection statewide from 2005 to 2025, using 1-year estimates.
+
+**Compare Towns:** The Home tab shows every town in the latest release and the state over time. This tab joins the two. A reporter picks any set of towns and sees the selected variable for each one alongside Connecticut and the United States, from the 5-year releases ending in 2009, 2014, 2019, and 2024. Because these four releases do not overlap, each point covers a separate five-year period. This is the only place in the dashboard where a single town's history is visible. It answers questions such as "How has Hartford changed since 2014?", which neither the Census Bureau's tables nor the Census Business Builder answers directly.
+
+**Find Variables:** This tab lists all 1,199 concepts with their beat tags in a filterable, keyword-searchable table. An **Already Loaded** column marks the concepts the dashboard has cached. Selecting any other row and clicking **Click to get data for** fetches that concept from the census API and adds it to the sidebar. Because reporters can reach the whole catalog, this tab fulfills our second goal of showing reporters the full scope of what the ACS offers.
+
+**Data:** This tab shows the three tables behind the visualizations (towns for the map, the state over time, and the Compare Towns selection), with sorting and CSV downloads. A reporter can rank towns, check a figure, or send it to a graphics editor without leaving the dashboard.
+
+**About:** This tab explains what the ACS is, how 1-year and 5-year estimates differ, and which estimates feed each table on the Data tab.
+
+### Application 
+
+To test whether the dashboard supports real reporting, we reproduce the statistics that CT Mirror reporter Sasha Allen uses for context on voter turnout in the 2026 general election [@allen_ct_2026].
+
+The article names Bridgeport as the Connecticut town with the highest Hispanic population. To check this, a reporter can select the Race beat, then Hispanic or Latino Origin (concept B03003), and read the map (@fig-hispanic-map). Bridgeport (44.8%) and Hartford (44.5%) have the highest shares in the state. New Britain, East Hartford, Windham, Waterbury, and Meriden all exceed 38%. The median town, by contrast, is 6.8% Hispanic or Latino, and 120 of 169 towns fall below 10%. This concentration disappears at coarser geographies. The Census Bureau now reports Connecticut by nine planning regions, and averaging Bridgeport with its suburbs would hide the cities that matter most to a voter turnout story [@federal_register_change_2022].
+
+![Percent of residents who identify as Hispanic or Latino (ACS table B03003), by town, from the ACS 2020-2024 5-Year estimates. Darker shades correspond to higher percentages. Bridgeport, outlined in red, has the highest share in the state at 44.8% (66,803 of 149,153 residents), with Hartford close behind at 44.5%. Most towns are much lower: the median town is 6.8%, and 120 of 169 towns are below 10%.](images/hispanic-map.png){#fig-hispanic-map}
+
+A reporter can investigate SNAP receipt in the same way: they select the Human Services beat and open Receipt of Food Stamps/SNAP. Statewide, the share of households receiving SNAP more than doubles, from 5.4% in 2005 to 12.0% in 2012, after the 2008 recession (@fig-snap-ts). It peaks at 13.1% in 2016, falls to 11.1% in 2019, and stays near 12% from 2021 to 2025. The map adds the local picture: in 2020-2024, receipt is highest in Hartford (37.2%), Waterbury (29.5%), and Windham (28.3%), and Bridgeport's rate of 23.7% is about twice the statewide rate.
+
+![Percent of Connecticut households that received Food Stamps/SNAP in the past 12 months (ACS concept B22003), statewide, 2005-2025, from ACS 1-Year estimates, as shown on the Home tab. The shaded band shows the margin of error. The rate more than doubles between 2005 and 2012, peaks at 13.1% in 2016, and holds near 12% from 2021 to 2025. 2020 is missing because the Census Bureau did not publish standard 1-year estimates that year [@bureau_changes_nodate].](images/snap-ts.png){#fig-snap-ts}
+
+The statewide line and the town map answer different questions: the line shows how Connecticut changes over time, and the map shows where each town stands now. Neither tells a reporter whether a particular town is moving with the state. The article makes exactly this kind of claim: Bridgeport and New London, despite sharp gains in turnout, "have also seen decreases in people enrolled in the Supplemental Nutrition Assistance Program" [@allen_ct_2026]. To check it, the reporter adds both cities on the Compare Towns tab (@fig-snap-compare), with Hartford for reference. SNAP data at the town level begins with the 2010-2014 release. Between 2010-2014 and 2020-2024, Bridgeport's share falls from 27.4% to 23.7%, and New London's falls from 31.7% to 21.5%. Over the same period the Connecticut rate stays near 12% (11.6% to 11.8%). The dashboard supports the article's claim, and it adds a detail the article leaves out. In New London, the number of households receiving SNAP fell, from 3,244 to 2,533. In Bridgeport, the count barely changed (13,726 to 13,417); the share fell because the city's total number of households grew from about 50,000 to about 56,600. Hovering over each town on the Home map shows these counts, and the Data tab lists them.
+
+![The Compare Towns tab showing the percent of households that received Food Stamps/SNAP in the past 12 months (ACS concept B22003) for Bridgeport, New London, and Hartford, compared with Connecticut and the United States. Points are the 5-Year estimates for 2010-2014, 2015-2019, and 2020-2024, and shaded bands show margins of error. Bridgeport falls from 27.4% to 23.7% and New London from 31.7% to 21.5%, while Connecticut and the U.S. hold near 12%. Hartford stays the highest of the three cities, at 37.2% in 2020-2024.](images/snap-compare-towns.png){#fig-snap-compare}
+
+In each of these applications, the reporter reaches the statistic in two or three selections, using beat and concept names rather than census codes. The dashboard also gives context the article does not: how each town compares with the rest of the state, and how its current value fits a longer trend. Neither the Census Bureau's tables nor the Census Business Builder shows these views together.
+
+### Usability Testing with CT Mirror Reporters
+
+On December 4, 2026, we tested the dashboard with four CT Mirror reporters from different beats: Sandy Battulga (Hartford), Theo Peck-Suzuki (education), P.R. Lockhart (business), and Laura Tillman (immigration and human services). Each session lasted about 15 minutes over Zoom. After a short tour of the dashboard, the reporter shared their screen and thought aloud while completing three tasks:
+
+1. **Town comparison:** "Which three towns have the largest percentages of children under the age of five?"
+1. **Town history:** "What was the median value of a home in Salisbury in 2019? Did that change in 2024, and if so, how?"
+1. **Variable discovery:** "Find a variable relevant to a recent story, fetch it from the Find Variables tab, and describe what you notice on the Home tab."
+
+Two reporters had trouble sharing their screens on work laptops, which shortened their sessions, so only Theo and Laura reached Task 3. @tbl-usability summarizes how each reporter did. At the time of testing, the Compare Towns tab was labeled *Comparative Time Series*, and the Home tab had no summary panel.
+
+| Step | Sandy | Theo | P.R. | Laura |
+|:---|:---:|:---:|:---:|:---:|
+| **Task 1:** Found the *Sex by Age* variable without help | ✓ | ✓^a^ | Prompted | Prompted |
+| Went to the Data tab for a ranking without help | – | Prompted | Prompted | ✓ |
+| Gave the correct answer (East Granby, Franklin, Sterling) | ✓ (map) | ✓ (map) | – | ✓ (table) |
+| **Task 2:** Selected the Median Value variable | ✓ | ✓ | ✓ | ✓ |
+| Found the time series tab without help | Prompted | ✓ | ✓ | ✓^b^ |
+| Gave the correct answer ($494,500 → $763,700) | – | ✓ | ✓ | ✓ |
+| **Task 3:** Found a relevant variable by keyword search | – | ✓ | – | ✓ |
+
+: Task completion by reporter. "Prompted" means the moderator pointed the reporter to the variable or tab; "–" means the reporter did not complete the step or did not reach the task. ^a^A display bug hid part of Theo's sidebar, so the moderator suggested he choose a beat first. ^b^Laura asked the moderator to confirm it was the right tab. {#tbl-usability}
+
+**The town history task was fast; the town ranking task was not.** Three of the four reporters answered each of the first two tasks correctly. Theo and Laura finished Task 2 quickly, and Theo called choosing towns on the time series tab "very straightforward." Task 1 was harder, for two reasons. First, reporters had trouble finding the variable. They searched for "age," "children," and "under five," and none of these led to the census concept *Sex by Age*. Laura and P.R. needed a prompt to open it, and every reporter had to clear a default *Male* filter before the map showed all children. Second, ranking towns required the Data tab. Sandy and Theo answered by hovering over the darkest towns on the map. Only Laura went to the Data tab on her own, and P.R. asked whether a list of towns existed anywhere in the dashboard. Two reporters suggested a ranked list of towns next to the map.
+
+**Navigation made sense once reporters learned it.** As Sandy put it, "once you know where everything is, it is very navigable," but it "takes some clicking around" to get there. She found the name *Comparative Time Series* unclear, and Laura, who found the right tab, wanted confirmation that it was correct. Reporters also tried to click on towns on the map and in the Data tables to get more detail, and Laura asked whether the map could stay centered on Connecticut.
+
+**Technical vocabulary got in the way.** Laura asked what an API call was and whether Find Variables included data from outside the census. She also suggested hiding the alphanumeric concept codes from reporters. Theo tried to fetch a disability variable that the dashboard had already cached, because the "High Priority" column did not tell him it was loaded, and the fetch disconnected from the server. P.R. could not tell what "Median Value (Dollars)" measured until she was told it referred to homes, because she had picked the variable without first choosing the Housing beat.
+
+**The dashboard surfaced data reporters were not looking for.** This supports our second goal. In Task 3, Theo searched for "disability," a topic he was not sure the census covered, and used the **Percent of** control on his own to narrow the result to school-age children. He noted that the trend he found was "in line with what the state itself has been reporting." Laura explored Hispanic or Latino origin by specific origin and learned that Windham has a larger Puerto Rican and Mexican population than she had realized. In written feedback afterward, she said the dashboard "revealed interesting demographic data and trends, some of which I wouldn't have even thought to look for." Theo said that keyword search "was helpful, since I'm not intimately familiar with every variable that the ACS [offers]." P.R., who mostly covers monthly and quarterly business data that the ACS does not collect, wrote that the dashboard "has a good variety of data that could be useful to me in stories/my broader reporting." Laura's session also exposed a labeling problem in concept B03001, where the second-level origin dropdown lists countries under the wrong region.
+
+**Speed matters on deadline.** Laura said that on deadline she would give the tool about two minutes before turning to the census website, a search engine, or an AI assistant. She saw the dashboard's main value in finding story ideas rather than looking up a single number quickly, and she suggested a short guide with examples of the form "if you're looking for X, do this."
+
+**Revisions.** We made five changes in response:
+
+- Each variable now opens on a view that includes everyone: default filters skip Sex and Age dimensions. The concept *Sex by Age* now appears as *Sex*, and the sidebar offers a separate *Age* variable, so a search for "age" finds it.
+- A summary panel of the top three and bottom three towns now sits beside the Home map.
+- The time series tab is now **Compare Towns**, with a one-line description of what it shows.
+- Find Variables no longer uses "API" or "High Priority" in its interface.
+- Variable names say what they measure: "Median Value (Dollars)" is now "Median Home Value (Dollars)" in the sidebar, chart titles, and downloads.
+
+We also added the About tab, and we are adding a tutorial and a Help tab, in response to Laura's request for a short guide that greets new users. We return to the remaining suggestions, such as fuzzy search and clickable towns, in @sec-conclusion.
+
+With four participants, these results show where the interface is unclear, not how often each problem occurs. Every reporter also received a tour from a team member immediately before testing, which a reporter opening the dashboard alone would not have.
+
+## Conclusion {#sec-conclusion}
+
+> Conclusion: What are the limitations of your work? What are some next steps that someone (either you or another research group) should consider in attempting to further your work? Remind us one last time about what you did.
+
+
+### Limitations
+
+### Future work
+
+### Final thoughts
+
+## Appendix {.appendix}
+
+![An excerpt of `table_dimensions`, filtered to one concept, B2202. Note the sixteen rows corresponding to unique paths to reach the sixteen leaf nodes of the tree. The dimension columns are mapped to levels on the concept tree, with NAs filling in dimensions where the path is shorter.](images/table_dimensions.png){#fig-table_dimensions}
+
+## Ethical statement {.appendix}
+
+Drawing on what you have learned about data science ethics in this class, discuss any ethical considerations in your project. For some projects, this statement could be quite short (one paragraph may suffice). For other projects, more detail may be needed (no more than 2 pages).
+>
+> Be expansive and creative in your thinking about **possible** ethical considerations. One way to do this assignment poorly would be to write a short statement asserting that there are no ethical considerations, only to have me think of several fairly obvious ones.
+
+## Acknowledgements {.appendix}
+
+> Were there any people or organizations who helped you that you would like to acknowledge? 
+
+## References {.unnumbered}
+
+:::{#refs}
+
+:::
