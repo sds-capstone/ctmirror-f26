@@ -50,7 +50,7 @@ find_variables_server <- function(id, glossary, vars) {
         `high priority` = factor(`high priority`)
       ) 
     
-    display_names <- set_names(c("Code", "Variable", "Table", "Beat", "Already Loaded"))
+    display_names <- set_names(c("Census Code", "Variable", "Table", "Beat", "Already Loaded"))
 
     # Every table stays listed, but these can't be fetched (they're also left out of vars
     # in ingest.R): Puerto Rico tables (code ends in PR) have no Connecticut data, and
@@ -90,7 +90,7 @@ find_variables_server <- function(id, glossary, vars) {
         updateActionButton(session, "call_api", label = paste0(i, why))
         shinyjs::disable("call_api")
       } else {
-        updateActionButton(session, "call_api", label = paste0("Click to get data for: ", i))
+        updateActionButton(session, "call_api", label = paste0("Click to Get Data For: ", i))
         shinyjs::enable("call_api")
       }
     })
