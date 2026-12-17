@@ -40,6 +40,10 @@ number-sections: true
 tbl-cap-location: bottom
 ---
 
+```{=latex}
+\newpage
+```
+
 ## Introduction
 
 The Connecticut (CT) Mirror is a Pulitzer Prize-winning non-profit newspaper based in Hartford, Connecticut [@pazniokas_ct_2026]. Through careful reporting of issues spanning immigration, economics, criminal justice, and public health, the CT Mirror fills a crucial gap in state policy reporting in Connecticut. Beat reporters frequently integrate Connecticut census data in their reporting to provide context on housing trends, education outcomes, and demographic statistics. For example, in one article published in November 2026, CT Mirror reporter Sasha Allen references two specific census demographic statistics—Hispanic or Latino Origin, and Receipt of Food Stamps—to provide context on voter turnout in the 2026 general election [@allen_ct_2026]. Throughout this paper, we will use these two census variables as examples to tie our work back to a real-world use case.
@@ -52,17 +56,21 @@ Due to the high visibility and government sponsorship of the U.S. Census, severa
 
 Alternatively, the Census Bureau publishes a data analytics tool called the Census Business Builder [@us_census_bureau_census_2026]. This dashboard, geared towards small business owners, visualizes census data across a variety of geographies, breaking it down by a primary and secondary variable as well as a demographic filter. @fig-cbb shows a screenshot of the Census Business Builder user interface with one primary variable selected at the county level. But while the Census Business Builder is comprehensive, it does not fit the specific needs of the CT Mirror newsroom. The dashboard has a steep learning curve and is not intuitive for a non-technical user. Additionally, it is not built for a Connecticut-specific use case. The Census Business Builder has data on the state, county, and town level. Connecticut, however, doesn’t make legislative decisions on the county level, making State and Town the only relevant geographies for this region [@eichhorst_connecticut_2026]. Finally, the Census Business Builder does not provide historical time series data. 
 
-![Census Business Builder home screen. Note the multiple pop-ups and low data-ink ratio.](images/cbb_image.png){#fig-cbb}
+![Census Business Builder home screen. Note the multiple pop-ups and low data-ink ratio, which refers to how much of the screen's visual space is taken up by distracting interface elements rather than actual data.](images/cbb_image.png){#fig-cbb}
 
 ### Our Contribution
 
 We present a new, user-friendly, interactive census data tool, specifically tailored to the needs of reporters in Connecticut. Unlike existing census data exploration tools, the Connecticut Mirror Data Dashboard delivers a time series analysis of variable trends over time. Additionally, the final dashboard is streamlined to provide reporters with the most relevant information as quickly as possible, leaving out details that would contribute to user confusion. 
 
+```{=latex}
+\newpage
+```
+
 ## Data {#sec-data}
 
 The U.S. Census Bureau authors the American Community Survey (ACS), a publicly available data set used widely by the government (and other stakeholders) to understand citizens and make data-driven decisions. It comprises an ongoing survey started in 2005 to collect information about demographics, education, economics, housing, and more, from sampled households across the country [@us_census_bureau_american_2026]. @fig-survey shows an example of the raw survey questions from 2026. About 3.5 million residential addresses are sampled yearly [@us_census_bureau_american_2026-1]. There are different cadences of ACS releases, including 1-year estimates, which contain 12-month data for areas with populations of 65,000+ individuals, and 5-year estimates, which merge 60-month data for areas of all population sizes [@us_census_bureau_american_2026-1].
 
-![ Informational ACS survey sample from 2026 [@bureau_sample_2026]. Question 5 asks the survey respondent about Hispanic/Latino origin, which corresponds to the census concept B03003.](images/survey-image.png){#fig-survey}
+![ Informational ACS survey sample from 2026 [@bureau_sample_2026]. Question 5 asks the survey respondent about Hispanic, Latino, or Spanish origin, which corresponds to the census concept B03003.](images/survey-image.png){#fig-survey}
 
 ACS data covers four main categories: Social Characteristics, Housing Characteristics, Economic Characteristics, and Demographic Estimates [@us_census_bureau_american_2026]. The ACS organizes its data as a tree (@fig-treediagram). Concepts form branches and name a broad table topic. Each concept divides into subconcepts that break the topic down by categories, such as age group, race, or sex. The leaves are individual variables, each of which holds one estimate. The full ACS contains approximately 1,200 concepts and 28,500 subconcepts. 
 
@@ -91,6 +99,10 @@ ACS tables are structured as “trees” with multiple nested variable breakdown
 We then use a custom function to create human-readable labels corresponding with the original subconcept names. This wrangling allows us to create a sidebar with the ability to filter by dimension using dropdown menus (@fig-snap-dropdown). Additional custom functions use our lookup table to translate the user’s dropdown selections into the exact set of relevant leaves. Our dashboard then sums those leaves’ estimates into the count, percent, and denominator columns shown on the visualizations for each town or year.
 
 ![The variable filtering dropdown options for concept B22002. Note the separate dropdown options for all four levels of the tree. In this example, the user has made a choice for the first three, and is choosing to filter to either a Male householder or a Female householder. ](images/SNAP_dropdown.png){#fig-snap-dropdown}
+
+```{=latex}
+\newpage
+```
 
 ### Aggregation Logic for Non-Additive Quantities 
 
@@ -144,7 +156,7 @@ We produced code in R version 4.5.1. We used the packages `shiny` [@shiny] and `
 
 ## Results {#sec-results}
 
-The main result of this project is the CT Mirror Census Data Dashboard. In this section, we first show how beat coding reshapes the ACS for reporters. We then walk through each tab of the dashboard and the reporting problem it solves. Next, we reproduce the statistics from our motivating article to show how a reporter uses the tool. 
+The main result of this project is the CT Mirror Census Data Dashboard, available [here](https://zoekhan.shinyapps.io/ctmirror/). In this section, we first show how beat coding reshapes the ACS for reporters. We then walk through each tab of the dashboard and the reporting problem it solves. Next, we reproduce the statistics from our motivating article to show how a reporter uses the tool. 
 
 ### Reorganizing the ACS for a Newsroom
 
@@ -202,15 +214,23 @@ bind_rows(by_beat, total) |>
 
 The dashboard (@fig-dashboard-overview) has a shared sidebar and five tabs: Home, Compare Towns, Find Variables, Data, and About.
 
-![The CT Mirror Census Data Dashboard, showing the Home tab with Hispanic or Latino Origin by race as the variable selected. The sidebar on the left holds the beat, variable, and filter selections, and every tab reads from it. The Home tab shows a town map with a summary panel listing the three highest and three lowest towns, along with the Connecticut and U.S. values. A statewide trend chart (not shown) sits below the map. In contrast, the Census Business Builder (@fig-cbb) asks the user to choose an industry, a geography level, and a primary variable before it shows any data.](images/dashboard-overview.png){#fig-dashboard-overview}
+**Home:** This tab serves the first goal of the project: comparing towns and observing trends. A choropleth map shades each of the 169 towns by its value for the selected variable. Hovering over a town shows the percentage with its count and total, which lets reporters tell a large share of a small town apart from a large share of a large city. Towns whose margin of error exceeds the estimate are shown in gray rather than in color. Beside the map, a summary panel lists the three highest and three lowest towns along with the Connecticut and U.S. values, and links to the full table on the Data tab. Below the map, a line chart plots the same selection statewide from 2005 to 2025, using 1-year estimates.
 
-**Sidebar:** The reporter picks a beat and then a variable from searchable dropdowns. Each beat opens on a default variable; for example, the Human Services beat opens on SNAP receipt. Below these, the sidebar builds one filter per table dimension. A **Percent Of** control sets the denominator. For example, with *Male* and *Under 5 years* selected, the reporter can choose among the share of everyone, the share of males who are under 5, and the share of under-5s who are male. Medians and indexes cannot be added up, so for these the dashboard shows one line at a time. Every tab reads from the sidebar, so a selection made once carries across the whole dashboard.
+![The CT Mirror Census Data Dashboard, showing the Home tab with Hispanic or Latino Origin by race as the variable selected. The Home tab shows a town map with a summary panel listing the three highest and three lowest towns, along with the Connecticut and U.S. values. A statewide trend chart (not shown) sits below the map. In contrast, the Census Business Builder (@fig-cbb) asks the user to choose an industry, a geography level, and a primary variable before it shows any data.](images/dashboard-overview.png){#fig-dashboard-overview}
 
-**Home:** This tab serves the first goal of the project: comparing towns and observing trends. A choropleth map shades each of the 169 towns by its value for the selected variable. Hovering over a town shows the percentage with its count and total, which lets reporters tell a large share of a small town apart from a large share of a large city. Towns whose margin of error exceeds the estimate are shown in gray rather than shaded. Beside the map, a summary panel lists the three highest and three lowest towns along with the Connecticut and U.S. values, and links to the full table on the Data tab. Below the map, a line chart plots the same selection statewide from 2005 to 2025, using 1-year estimates.
+**Sidebar:** The reporter picks a beat and then a variable from searchable dropdowns. Each beat opens on a default variable; for example, the Human Services beat opens on SNAP receipt. Below these, the sidebar builds one filter per table dimension. A **Percent Of** control sets the denominator, as described in @sec-methods. Every tab reads from the sidebar, so a selection made once carries across the whole dashboard.
+
+```{=latex}
+\newpage
+```
 
 **Compare Towns:** The Home tab shows every town in the latest release and the state over time. This tab joins the two. A reporter picks any set of towns and sees the selected variable for each one alongside Connecticut and the United States, from the 5-year releases ending in 2009, 2014, 2019, and 2024. @fig-compare-towns shows an example of this tab. Because these four releases do not overlap, each point covers a separate five-year period. This is the only place in the dashboard where a single town's history is visible. It answers questions such as "How has Hartford changed since 2014?", which neither the Census Bureau's tables nor the Census Business Builder answers directly.
 
 ![The CT Mirror Census Data Dashboard, showing the Compare Towns tab with Receipt of SNAP Benefits as the variable selected. Four geographies are compared on one line plot: the United States, Connecticut, and two Connecticut towns, Hartford & Greenwich. From this plot we can observe that rates of SNAP assistance in Connecticut are on par with the national average. However, there is wide variation between towns within Connecticut. Hartford, with about 37% of households receiving SNAP, is far above both the state and national average, whereas Greenwich, at around 4%, is far below.](images/compare-towns.png){#fig-compare-towns}
+
+```{=latex}
+\newpage
+```
 
 **Find Variables:** This tab lists all 1,199 concepts with their beat tags in a filterable, keyword-searchable table. An **Already Loaded** column marks the concepts the dashboard has cached. Selecting any other row and clicking **Click to get data for** fetches that concept from the census API and adds it to the sidebar. Because reporters can reach the whole catalog, this tab fulfills our second goal of showing reporters the full scope of what the ACS offers.
 
@@ -253,13 +273,13 @@ Our work is limited in its implementation of error, variable subconcepts, and in
 
 ### Future Work
 
-A principal challenge in working with census data is helping reporters sort through thousands of concepts to identify the correct variable for their query. Our "Find Variables" tab integrates a search feature and beat coding to attempt to lessen this hurdle. However, if a reporter doesn't know the exact language used in a concept title, they will not find what they are looking for (a search for "car" will not yield results because census concepts use "vehicle" instead). One possible solution to this "fuzzy matching" problem would be to use a Large Language Model to generate a list of 10-15 related keywords for each concept, then add these keywords to the backend search logic so a greater breadth of search results are returned for each query. Another solution, proposed by our project sponsor, would be to train an AI chatbot on the census subject definitions, so users could have a natural-language conversation to get suggestions for variables to use [@eichhorst_connecticut_2026]. 
+A principal challenge in working with census data is helping reporters sort through thousands of concepts to identify the correct variable for their query. Our "Find Variables" tab integrates a search feature and beat coding to lessen this hurdle. However, if a reporter does not know the exact language used in a concept title, they will not find what they are looking for (a search for "car" will not yield results because census concepts use "vehicle" instead). One possible solution to this "fuzzy matching" problem would be to use a Large Language Model to generate a list of 10-15 related keywords for each concept, then add these keywords to the backend search logic so a greater breadth of search results are returned for each query. Another solution, proposed by our project sponsor, would be to train an AI chatbot on the census subject definitions, so users could have a natural-language conversation to get suggestions for variables to use [@eichhorst_connecticut_2026]. 
 
 Another potential feature to be added to the dashboard is an Authorization and Personal Account system. This would enable reporters to log in and create a personalized user profile. Profiles could allow reporters to save frequently accessed views, cache a different list of variables, and carry over settings between multiple visits. It would also allow for more structured and targeted new-user guidance, for example, a tutorial that only appears for new user profiles. 
 
 Finally, the scope of the tool can be expanded to be an all-in-one data dashboard that includes data sources beyond the American Community Survey. In conversation with our project sponsor, we identify CT Data Collaborative, Data Haven, the Associated Press, the CT Open Data Portal, and the U.S. Department of Labor as potential data sources to expand the capability of the dashboard.
 
-### Final thoughts
+### Final Thoughts
 
 In building this tool, we identify two main goals: 
 
@@ -268,7 +288,7 @@ In building this tool, we identify two main goals:
 
 Through our conversations with CT Mirror reporters, we are able to evaluate the success of these two goals. 
 
-> “From what I saw today, I think the dashboard has a good variety of data that could be useful to me in stories/my broader reporting.”  – P.R. Lockhart, Business Reporter at the CT Mirror [@user-testing-pr]
+> “From what I saw today, I think the dashboard has a good variety of data that could be useful to me in stories and my broader reporting.”  – P.R. Lockhart, Business Reporter at the CT Mirror [@user-testing-pr]
 
 From this testimony, we conclude that we have accomplished our first goal. When CT Mirror reporters come to the Data Dashboard, they will find the data that they are looking for. 
 
@@ -276,7 +296,7 @@ From this testimony, we conclude that we have accomplished our first goal. When 
 
 > “I would say [the Find Variables tab] was very straightforward. Being able to type in sort of a keyword to see if the variable existed was helpful, since I'm not intimately familiar with every variable that the ACS [offers]” – Theo Peck-Suzuki, Education Reporter at the CT Mirror [@user-testing-theo]
 
-Meanwhile, even if reporters don't have a specific statistic in mind when they visit the data dashboard, according to both Laura and Theo, they are able to discover new trends and variables through the use of the tool. Thus, we can reasonably conclude that our dashboard fulfills our second goal. Through numerous visualizations, summary panels, and interactive tables, the Connecticut Mirror Data Dashboard exposes CT Mirror reporters to a wealth of demographic information across twenty years of the American Community Survey. 
+Meanwhile, even if reporters do not have a specific statistic in mind when they visit the data dashboard, according to both Laura and Theo, they are able to discover new trends and variables through the use of the tool. Thus, we can reasonably conclude that our dashboard fulfills our second goal. Through numerous visualizations, summary panels, and interactive tables, the Connecticut Mirror Data Dashboard exposes CT Mirror reporters to a wealth of demographic information across twenty years of the American Community Survey. 
 
 ## Appendix {.appendix}
 
@@ -293,9 +313,9 @@ table_dimensions |>
 
 ```
 
-## Ethical statement {.appendix}
+## Ethical Statement {.appendix}
 
-In developing the CT Mirror Data Dashboard, in addition to querying Google, on rare occasions, we also used Google AI for guidance in coding. In particular, we used chatbot queries to debug and to discover new R functions. However, we did not allow AI to gain access to any project files or make design decisions. We acknowledge that using Artificial Intelligence could lead to environmental, social, or ethical consequences, and we take full ownership of the output of our work. 
+In developing the CT Mirror Data Dashboard, in addition to querying Google, on rare occasions, we also used Google Gemini for guidance in coding. In particular, we used chatbot queries to debug and to discover new R functions. However, we did not allow AI to gain access to any project files or make design decisions. We acknowledge that using Artificial Intelligence could lead to environmental, social, or ethical consequences, and we take full ownership of the output of our work. 
 
 Regarding the data itself, we are limited by how the Census Bureau delineates demographic categories. For instance, many variables are broken down by sex, with the only two options as "Male" and "Female". This erases the experiences of Connecticut residents whose gender identity may fall between these two categories, such as intersex, nonbinary, or transgender individuals. Similarly, the Census Bureau's distinction between Family Households and Non-family households perpetuates traditional ideas of the "nuclear family". 
 
@@ -304,6 +324,10 @@ We would like to emphasize that the numbers on the dashboard represent real peop
 ## Acknowledgements {.appendix}
 
 A special thanks to CT Mirror Reporters Sandy Battulga, Theo Peck-Suzuki, P.R. Lockhart, and Laura Tillman for their user testing feedback during the development of the dashboard. Thank you to CT Mirror Data Reporter Sasha Allen for her feedback on the technical aspects of the project. Thank you to Professor Baumer, Megan Lyster and the rest of SDS 410. Finally, we are extremely grateful to our project sponsor, CT Mirror Data Reporter Angela Eichhorst, for her consistent support and encouragement at every phase of development. 
+
+```{=latex}
+\newpage
+```
 
 ## References {.unnumbered}
 
