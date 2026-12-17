@@ -1,8 +1,12 @@
 project:
   type: manuscript
-  render: 
+  render:
     - index.qmd
+    - index-competition.qmd
     - README.Rmd
+
+manuscript:
+  article: index-competition.qmd
 
 execute:
   freeze: auto
