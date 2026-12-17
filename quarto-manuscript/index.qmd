@@ -259,7 +259,7 @@ Another potential feature to be added to the dashboard is an Authorization and P
 
 Finally, the scope of the tool can be expanded to be an all-in-one data dashboard that includes data sources beyond the American Community Survey. In conversation with our project sponsor, we identify CT Data Collaborative, Data Haven, the Associated Press, the CT Open Data Portal, and the U.S. Department of Labor as potential data sources to expand the capability of the dashboard.
 
-### Final thoughts
+### Final Thoughts
 
 In building this tool, we identify two main goals: 
 
@@ -268,7 +268,7 @@ In building this tool, we identify two main goals:
 
 Through our conversations with CT Mirror reporters, we are able to evaluate the success of these two goals. 
 
-> “From what I saw today, I think the dashboard has a good variety of data that could be useful to me in stories/my broader reporting.”  – P.R. Lockhart, Business Reporter at the CT Mirror [@user-testing-pr]
+> “From what I saw today, I think the dashboard has a good variety of data that could be useful to me in stories and my broader reporting.”  – P.R. Lockhart, Business Reporter at the CT Mirror [@user-testing-pr]
 
 From this testimony, we conclude that we have accomplished our first goal. When CT Mirror reporters come to the Data Dashboard, they will find the data that they are looking for. 
 

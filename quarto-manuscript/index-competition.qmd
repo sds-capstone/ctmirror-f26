@@ -256,7 +256,7 @@ Another potential feature to be added to the dashboard is an Authorization and P
 
 Finally, the scope of the tool can be expanded to be an all-in-one data dashboard that includes data sources beyond the American Community Survey. In conversation with our project sponsor, we identify CT Data Collaborative, Data Haven, the Associated Press, the CT Open Data Portal, and the U.S. Department of Labor as potential data sources to expand the capability of the dashboard.
 
-### Final thoughts
+### Final Thoughts
 
 In building this tool, we identify two main goals: 
 
@@ -265,7 +265,7 @@ In building this tool, we identify two main goals:
 
 Through our conversations with CT Mirror reporters, we are able to evaluate the success of these two goals. 
 
-> “From what I saw today, I think the dashboard has a good variety of data that could be useful to me in stories/my broader reporting.”  – Reporter C, Business Reporter at the CT Mirror [@user-testing-pr]
+> “From what I saw today, I think the dashboard has a good variety of data that could be useful to me in stories and my broader reporting.”  – Reporter C, Business Reporter at the CT Mirror [@user-testing-pr]
 
 From this testimony, we conclude that we have accomplished our first goal. 
 
@@ -273,7 +273,7 @@ From this testimony, we conclude that we have accomplished our first goal.
 
 > “I would say [the Find Variables tab] was very straightforward. Being able to type in sort of a keyword to see if the variable existed was helpful, since I'm not intimately familiar with every variable that the ACS [offers]” – Reporter B, Education Reporter at the CT Mirror [@user-testing-theo]
 
-Meanwhile, even if reporters do not have a specific statistic in mind when they visit the data dashboard, according to Reporters D and B, they are able to discover new trends and variables through the use of the tool. Thus, we can reasonably conclude that our dashboard fulfills our second goal. Through numerous visualizations, summary panels, and interactive tables, the Connecticut Mirror Data Dashboard exposes CT Mirror reporters to a wealth of demographic information across twenty years of the American Community Survey. 
+Meanwhile, even if reporters do not have a specific statistic in mind when they visit the data dashboard, according to Reporters B and D, they are able to discover new trends and variables through the use of the tool. Thus, we can reasonably conclude that our dashboard fulfills our second goal. Through numerous visualizations, summary panels, and interactive tables, the Connecticut Mirror Data Dashboard exposes CT Mirror reporters to a wealth of demographic information across twenty years of the American Community Survey. 
 
 ## Appendix {.appendix}
 
