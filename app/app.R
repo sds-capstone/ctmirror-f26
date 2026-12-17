@@ -17,6 +17,7 @@ source("data_tab.R")
 source("find_variables_tab.R")
 source("about_tab.R")
 source("help_tab.R")
+source("tour.R")
 
 glossary <- read_excel("acs5_2024_variables.xlsx", sheet = "Variable Coding")
 acs5 <- readRDS("data/acs5.rds")
@@ -95,6 +96,9 @@ ui <- page_sidebar(
 
   # One sidebar for the whole app (sidebar.R); every tab reads its selection
   sidebar = sidebar(sidebar_ui("sidebar"), width = 320),
+
+  # Welcome popup and tutorial
+  tour_ui(),
 
   # id + values let the sidebar know which tab is open
   navset_tab(

@@ -1,10 +1,10 @@
-# Module - Help tab (how to use each tab + FAQ)
-# Static content only, so there is no server function. About explains what the data is;
-# this tab explains how to use the app.
+# Module - Help tab (tour + how to use each tab + FAQ)
 
 help_ui <- function(id) {
   ns <- NS(id)
   tagList(
+    p(class = "mt-3", "New here? Take a quick tour of the main features. ",
+    tags$button(type = "button", class = "btn btn-primary btn-sm ms-1", `data-tour-start` = NA, "Take the tour")),    
     card(
       card_header("How to Use This Dashboard"),
       p("Everything starts in the ", strong("sidebar"), " on the left. Pick a ", strong("Beat"),
