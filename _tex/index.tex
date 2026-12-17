@@ -139,7 +139,7 @@
  
 
 
-\KOMAoption{captions}{tableheading}
+\KOMAoption{captions}{tablesignature}
 \makeatletter
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \AtBeginDocument{%
@@ -203,21 +203,22 @@
 \title{Reflecting Reality: Census Data for the Connecticut Mirror}
 \author{Nicole Choi \and Zoe Khan \and Bayansulu Tulepbayeva \and Ellie
 Zdancewic}
-\date{2026-12-16}
+\date{2026-12-17}
 \begin{document}
 \maketitle
 \begin{abstract}
 The American Community Survey (ACS) is the most detailed public source
 of demographic and economic data for Connecticut, but the Census
-Bureau's existing tools are hard to navigate, offer little historical
-context, and organize data by county in a state that governs at the town
-level. We build an interactive tool, in partnership with The Connecticut
-(CT) Mirror, that surfaces ACS data for reporters. We do this by
-restricting the ACS to Connecticut and its 169 towns, organizing roughly
-1,200 concepts into 11 reporting beats, flagging high-priority
-variables, and displaying historical trends alongside current estimates.
-Our tool offers a model for adapting large federal datasets to the needs
-of a specific newsroom.
+Bureau's existing tools are difficult to navigate, offer little
+historical context, and organize data by county in a state that
+primarily governs at the town level. To counter these limitations, we
+are partnering with The Connecticut Mirror (CT Mirror) to build an
+interactive data visualization tool tailored to its reporters. We do
+this by restricting the ACS to Connecticut and its 169 towns, organizing
+roughly 1,200 census concepts into 11 reporting beats, flagging
+high-priority variables, and displaying historical trends alongside
+current estimates. Our tool offers a model for adapting large federal
+datasets to the needs of a specific newsroom.
 \end{abstract}
 
 
@@ -230,39 +231,39 @@ justice, and public health, the CT Mirror fills a crucial gap in state
 policy reporting in Connecticut. Beat reporters frequently integrate
 Connecticut census data in their reporting to provide context on housing
 trends, education outcomes, and demographic statistics. For example, in
-one article published in November, 2026, CT Mirror reporter Sasha Allen
+one article published in November 2026, CT Mirror reporter Sasha Allen
 references two specific census demographic statistics---Hispanic or
 Latino Origin, and Receipt of Food Stamps---to provide context on voter
 turnout in the 2026 general election (Allen 2026). Throughout this
 paper, we will use these two census variables as examples to tie our
-work back to a real-life use case.
+work back to a real-world use case.
 
 Although some census data is currently being integrated into CT Mirror
 reporting, not all reporters have the technical background to make full
 use of this rich dataset. According to CT Mirror reporter Angela
 Eichhorst, reporters ``want to be able to look at historical trends and
-also compare town-by-town but they don't know how to use the US 5-year
-census data estimates.'' Furthermore some ``reporters don't necessarily
+also compare town-by-town but they don't know how to use the U.S. 5-year
+census data estimates.'' Furthermore, some ``reporters don't necessarily
 know all of the data that is available to them to look at'' (Eichhorst
-2026). Therefore, the goals of the CT Mirror Census Data Dashboard are
+2026). Therefore, the goal of the CT Mirror Census Data Dashboard is
 twofold: first, to provide a user-friendly simplified tool to engage
 with historical and town-by-town census data, and second, to introduce
-reporters to the full scope of census data available.
+reporters to the full scope of available census data.
 
-\subsection{Relevant work}\label{relevant-work}
+\subsection{Relevant Work}\label{relevant-work}
 
-Due to the high-visibility and government sponsorship of the U.S.
-Census, several modes of access to Census data already exist. The Census
-Bureau publishes its American Consumer Survey microdata as interactive
-and filterable spreadsheets, accessible on its website (US Census Bureau
-2026a). However, effective use of these spreadsheets requires
-significant background knowledge on Census variables, and it is not
+Due to the high visibility and government sponsorship of the U.S.
+Census, several modes of access to census data already exist. The Census
+Bureau publishes its American Community Survey microdata as interactive
+and filterable spreadsheets, accessible on its website (U.S. Census
+Bureau 2026a). However, effective use of these spreadsheets requires
+significant background knowledge on census variables, and it is not
 accessible to the average user. Additionally, while the raw data is
 accessible from the interactive spreadsheets, there are no
 visualizations.
 
 Alternatively, the Census Bureau publishes a data analytics tool called
-the Census Business Builder (US Census Bureau 2026c). This dashboard,
+the Census Business Builder (U.S. Census Bureau 2026c). This dashboard,
 geared towards small business owners, visualizes census data across a
 variety of geographies, breaking it down by a primary and secondary
 variable as well as a demographic filter. Figure~\ref{fig-cbb} shows a
@@ -293,9 +294,9 @@ multiple pop-ups and low data-ink ratio.}
 
 \subsection{Our Contribution}\label{our-contribution}
 
-We present a new, user-friendly, interactive Census Data tool,
+We present a new, user-friendly, interactive census data tool,
 specifically tailored to the needs of reporters in Connecticut. Unlike
-existing Census data exploration tools, the Connecticut Mirror Data
+existing census data exploration tools, the Connecticut Mirror Data
 Dashboard delivers a time series analysis of variable trends over time.
 Additionally, the final dashboard is streamlined to provide reporters
 with the most relevant information as quickly as possible, leaving out
@@ -308,14 +309,14 @@ publicly available data set used widely by the government (and other
 stakeholders) to understand citizens and make data-driven decisions. It
 comprises an ongoing survey started in 2005 to collect information about
 demographics, education, economics, housing, and more, from sampled
-households across the country (US Census Bureau 2026a).
+households across the country (U.S. Census Bureau 2026a).
 Figure~\ref{fig-survey} shows an example of the raw survey questions
 from 2026. About 3.5 million residential addresses are sampled yearly
-(US Census Bureau 2026b). There are different cadences of ACS releases,
-including 1-Year Estimates, which contains 12-month data for areas with
-populations of 65,000+ individuals, and 5-Year Estimates, which merge
-60-month data for areas of all population sizes (US Census Bureau
-2026b).
+(U.S. Census Bureau 2026b). There are different cadences of ACS
+releases, including 1-year estimates, which contain 12-month data for
+areas with populations of 65,000+ individuals, and 5-year estimates,
+which merge 60-month data for areas of all population sizes (U.S. Census
+Bureau 2026b).
 
 \begin{figure}
 
@@ -326,15 +327,14 @@ populations of 65,000+ individuals, and 5-Year Estimates, which merge
 }
 
 \caption{\label{fig-survey}Informational ACS survey sample from 2026
-(\textbf{bureau\_sample\_nodate?}). Question 5 asks the survey
-respondent about Hispanic/Latino origin, which corresponds to the census
-concept B03003.}
+(Bureau 2026). Question 5 asks the survey respondent about
+Hispanic/Latino origin, which corresponds to the census concept B03003.}
 
 \end{figure}%
 
 ACS data covers four main categories: Social Characteristics, Housing
-Characteristics, Economic Characteristics, and Demographic Estimates (US
-Census Bureau 2026a). The ACS organizes its data as a tree
+Characteristics, Economic Characteristics, and Demographic Estimates
+(U.S. Census Bureau 2026a). The ACS organizes its data as a tree
 (Figure~\ref{fig-treediagram}). Concepts form branches and name a broad
 table topic. Each concept divides into subconcepts that break the topic
 down by categories, such as age group, race, or sex. The leaves are
@@ -373,7 +373,7 @@ balance.
 
 \subsection{Data Tagging and Curation}\label{data-tagging-and-curation}
 
-The full 5-Year ACS catalog holds thousands of concepts and subconcepts.
+The full 5-year ACS catalog holds thousands of concepts and subconcepts.
 These concepts are labeled with alphanumeric codes that are not
 meaningful in a reporting context. We first filter our dataset to only
 keep records for the 169 towns in Connecticut. This restriction removes
@@ -396,36 +396,36 @@ Status for the Population 25 to 64 Years'' with the ``Education'',
 
 }
 
-\caption{\label{fig-qual-tag}A subset of the 2024 5-Year ACS glossary.
+\caption{\label{fig-qual-tag}A subset of the 2024 5-year ACS glossary.
 Concepts are tagged with one or multiple qualitative tags relating to
 their content. The 28,000 census subconcepts are also coded with
 qualitative tags according to their parent concept.}
 
 \end{figure}%
 
-Although qualitatively tagging assists in associating census concepts
-with their reporter beat, it does not reduce the sheer number of ACS
-concepts in each beat. Large numbers of variables pose a technical
-challenge in terms of wait times for API calls, and make for an
-overwhelming visual user experience. We pare down the full 1,200 ACS
-concepts into a list of 59 ``High Priority'' concepts, determined in
-conversation with CT Mirror stakeholders to capture basic demographic
-statistics such as sex, race, age, and citizenship. We ensure each beat
-covered by the CT Mirror is served by at least three high-priority
-variables to provide breadth across subjects.
+Although qualitative tagging assists in associating census concepts with
+their reporter beat, it does not reduce the sheer number of ACS concepts
+in each beat. Large numbers of variables pose a technical challenge in
+terms of wait times for API calls, and make for an overwhelming visual
+user experience. We pare down the full 1,200 ACS concepts into a list of
+59 ``High Priority'' concepts, determined in conversation with CT Mirror
+stakeholders to capture basic demographic statistics such as sex, race,
+age, and citizenship. We ensure each beat covered by the CT Mirror is
+served by at least three high-priority variables to provide breadth
+across subjects.
 
 Using our high-priority variable tags and the glossary of census
 concepts, we make successive API calls for each Connecticut town to
 cache the most important variables of interest. An API call is a request
 sent from a client to another server in order to retrieve information.
-In this case, when the CT Mirror Data Dashboard Data (the client) is
-first opened, it sends a series of requests to the ACS server in order
-to obtain the estimates for the high-priority variables displayed on the
+In this case, when the CT Mirror Data Dashboard (the client) is first
+opened, it sends a series of requests to the ACS server in order to
+obtain the estimates for the high-priority variables displayed on the
 dashboard. After the first opening, this data is saved, or cached, in
-the site so it won't have make a request again. Caching is the primary
-method for ensuring the dashboard has a fast response time. We also
-integrate our qualitative tagging and data cleaning into the dashboard
-to avoid complicated labels.
+the site so it won't have to make a request again. Caching is the
+primary method for ensuring the dashboard has a fast response time. We
+also integrate our qualitative tagging and data cleaning into the
+dashboard to avoid complicated labels.
 
 \subsection{A Filterable Hierarchical
 Structure}\label{a-filterable-hierarchical-structure}
@@ -451,7 +451,7 @@ non-overlapping category that is safe to sum.
 }
 
 \caption{\label{fig-treediagram-methods}Diagram of the tree structure
-for the 5-Year ACS concept B22002, ``Receipt of Food Stamps/SNAP in the
+for the 5-year ACS concept B22002, ``Receipt of Food Stamps/SNAP in the
 Past 12 Months by Presence of Children Under 18 Years by Household Type
 for Households.'' Each sub-level of the tree is mapped to one column in
 the lookup table corresponding to dimension 1, 2, 3, or 4.}
@@ -529,18 +529,11 @@ of testing, the Compare Towns tab was labeled \emph{Comparative Time
 Series}, and the Home tab had no summary panel.
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1667}}
-  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2083}}
-  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2083}}
-  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2083}}
-  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2083}}@{}}
-\caption{Task completion by reporter. ``Prompted'' means the moderator
-pointed the reporter to the variable or tab; ``--'' means the reporter
-did not complete the step or did not reach the task.
-\textsuperscript{a}A display bug hid part of Theo's sidebar, so the
-moderator suggested he choose a beat first. \textsuperscript{b}Laura
-asked the moderator to confirm it was the right
-tab.}\label{tbl-usability}\tabularnewline
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.5102}}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1224}}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1224}}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1224}}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1224}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Step
@@ -570,22 +563,31 @@ Laura
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
+\tabularnewline
+\caption{Task completion by reporter. ``Prompted'' means the moderator
+pointed the reporter to the variable or tab; ``--'' means the reporter
+did not complete the step or did not reach the task.
+\textsuperscript{a}A display bug hid part of Theo's sidebar, so the
+moderator suggested he choose a beat first. \textsuperscript{b}Laura
+asked the moderator to confirm it was the right
+tab.}\label{tbl-usability}\tabularnewline
 \endlastfoot
-\textbf{Task 1:} Found the \emph{Sex by Age} variable without help & ✓ &
-✓\textsuperscript{a} & Prompted & Prompted \\
-Went to the Data tab for a ranking without help & -- & Prompted &
-Prompted & ✓ \\
-Gave the correct answer (East Granby, Franklin, Sterling) & ✓ (map) & ✓
-(map) & -- & ✓ (table) \\
-\textbf{Task 2:} Selected the Median Value variable & ✓ & ✓ & ✓ & ✓ \\
-Found the time series tab without help & Prompted & ✓ & ✓ &
-✓\textsuperscript{b} \\
-Gave the correct answer (\$494,500 → \$763,700) & -- & ✓ & ✓ & ✓ \\
-\textbf{Task 3:} Found a relevant variable by keyword search & -- & ✓ &
--- & ✓ \\
+\textbf{Task 1:} Found \emph{Sex by Age} variable without help & Yes &
+Yes\textsuperscript{a} & Prompted & Prompted \\
+Clicked Data tab for rankings without help & -- & Prompted & Prompted &
+Yes \\
+Gave correct answer (East Granby, Franklin, Sterling) & Yes (map) & Yes
+(map) & -- & Yes (table) \\
+\textbf{Task 2:} Selected Median Value variable & Yes & Yes & Yes &
+Yes \\
+Found time series tab without help & Prompted & Yes & Yes &
+Yes\textsuperscript{b} \\
+Gave correct answer (\$494,500 → \$763,700) & -- & Yes & Yes & Yes \\
+\textbf{Task 3:} Found relevant variable by keyword search & -- & Yes &
+-- & Yes \\
 \end{longtable}
 
-\textbf{The town history task was fast; the town ranking task was not.}
+\textbf{The town history task was fast; the town ranking task was not:}
 Three of the four reporters answered each of the first two tasks
 correctly. Theo and Laura finished Task 2 quickly, and Theo called
 choosing towns on the time series tab ``very straightforward.'' Task 1
@@ -600,7 +602,7 @@ her own, and P.R. asked whether a list of towns existed anywhere in the
 dashboard. Two reporters suggested a ranked list of towns next to the
 map.
 
-\textbf{Navigation made sense once reporters learned it.} As Sandy put
+\textbf{Navigation made sense once reporters learned it:} As Sandy put
 it, ``once you know where everything is, it is very navigable,'' but it
 ``takes some clicking around'' to get there (Battulga 2026). She found
 the name \emph{Comparative Time Series} unclear, and Laura, who found
@@ -609,7 +611,7 @@ tried to click on towns on the map and in the Data tables to get more
 detail, and Laura asked whether the map could stay centered on
 Connecticut.
 
-\textbf{Technical vocabulary got in the way.} Laura asked what an API
+\textbf{Technical vocabulary got in the way:} Laura asked what an API
 call was and whether Find Variables included data from outside the
 census. She also suggested hiding the alphanumeric concept codes from
 reporters. Theo tried to fetch a disability variable that the dashboard
@@ -619,14 +621,14 @@ could not tell what ``Median Value (Dollars)'' measured until she was
 told it referred to homes, because she had picked the variable without
 first choosing the Housing beat.
 
-\textbf{Speed matters on deadline.} Laura said that on deadline she
+\textbf{Speed matters on deadline:} Laura said that on deadline she
 would give the tool about two minutes before turning to the census
 website, a search engine, or an AI assistant. She saw the dashboard's
 main value in finding story ideas rather than looking up a single number
 quickly, and she suggested a short guide with examples of the form ``if
 you're looking for X, do this.''
 
-\textbf{Revisions.} We made five changes in response:
+\textbf{Revisions:} We made five changes in response:
 
 \begin{itemize}
 \tightlist
@@ -675,9 +677,7 @@ The main result of this project is the CT Mirror Census Data Dashboard.
 In this section, we first show how beat coding reshapes the ACS for
 reporters. We then walk through each tab of the dashboard and the
 reporting problem it solves. Next, we reproduce the statistics from our
-motivating article to show how a reporter uses the tool. Finally, we
-report what we learned from usability testing with four CT Mirror
-reporters, and the changes we made in response.
+motivating article to show how a reporter uses the tool.
 
 \subsection{Reorganizing the ACS for a
 Newsroom}\label{reorganizing-the-acs-for-a-newsroom}
@@ -695,7 +695,15 @@ Variables} tab.
 
 \begin{longtable}[]{@{}lrr@{}}
 
-\caption{\label{tbl-concepts}Number of ACS 5-Year concepts (2024
+\toprule\noalign{}
+Beat & Concepts tagged & High-priority concepts \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+
+
+\tabularnewline
+\caption{\label{tbl-concepts}Number of ACS 5-year concepts (2024
 release) assigned to each beat tag, and the number of high-priority
 concepts within each beat. A concept can carry several tags, so the beat
 counts sum to more than the 1,199 unique concepts. Meta concepts
@@ -704,12 +712,6 @@ excludes them. The 59 high-priority concepts make up 5\% of the
 catalog.}
 
 \tabularnewline
-
-\toprule\noalign{}
-Beat & Concepts tagged & High-priority concepts \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
 \endlastfoot
 Demographic & 520 & 25 \\
 Race & 493 & 4 \\
@@ -805,10 +807,10 @@ showing the Compare Towns tab with Receipt of SNAP Benefits as the
 variable selected. Four geographies are compared on one line plot: the
 United States, Connecticut, and two Connecticut towns, Hartford \&
 Greenwich. From this plot we can observe that rates of SNAP assistance
-in Connecticut are on par for the national average. However, there is
+in Connecticut are on par with the national average. However, there is
 wide variation between towns within Connecticut. Hartford, with about
-40\% of the population receiving SNAP is far above both the state and
-national average, whearas Greenwhich, at around 4\%, is far below.}
+37\% of households receiving SNAP, is far above both the state and
+national average, whereas Greenwich, at around 4\%, is far below.}
 
 \end{figure}%
 
@@ -899,7 +901,7 @@ most to a voter turnout story (Federal Register 2022).
 
 \caption{\label{fig-hispanic-map}Percent of residents who identify as
 Hispanic or Latino (ACS table B03003), by town, from the ACS 2020-2024
-5-Year estimates. Darker shades correspond to higher percentages.
+5-year estimates. Darker shades correspond to higher percentages.
 Bridgeport, outlined in red, has the highest share in the state at
 44.8\% (66,803 of 149,153 residents), with Hartford close behind at
 44.5\%. Most towns are much lower: the median town is 6.8\%, and 120 of
@@ -940,7 +942,7 @@ Home map shows these counts, and the Data tab lists them.
 \caption{\label{fig-snap-compare}The Compare Towns tab showing the
 percent of households that received Food Stamps/SNAP in the past 12
 months (ACS concept B22003) for Bridgeport, New London, and Hartford,
-compared with Connecticut and the United States. Points are the 5-Year
+compared with Connecticut and the United States. Points are the 5-year
 estimates for 2010-2014, 2015-2019, and 2020-2024, and shaded bands show
 margins of error. Bridgeport falls from 27.4\% to 23.7\% and New London
 from 31.7\% to 21.5\%, while Connecticut and the U.S. hold near 12\%.
@@ -960,7 +962,7 @@ Business Builder shows these views together.
 We produce a custom-built RShiny Dashboard, visualizing American
 Community Survey data for an intended audience of CT Mirror reporters.
 By limiting the number of variables initially cached in the dashboard,
-and incorperating real-life feedback from user testing, we streamline
+and incorporating real-life feedback from user testing, we streamline
 user experience. However, by incorporating a custom API call feature, we
 also enable access to the full breadth of census variables. Therefore,
 our dashboard balances data-accessibility with data-comprehensibility.
@@ -973,18 +975,18 @@ estimate included in the American Community Survey includes a lower and
 upper bound of error. The margins of error are represented on the
 dashboard in bands around the time series trend lines, and are listed
 with exact numbers on the data tab's table. However, in some cases, the
-margin of error is greater than the estimate itself. After conversation
-with CT Mirror reporters, we choose to hide these towns from the
-dashboard. Therefore, one limitation of our work is that we do not
-visualzie estimates with larger uncertainties. Furthermore, though our
+margin of error is greater than the estimate itself. After conversing
+with CT Mirror reporters, we choose to display these towns in gray on
+the dashboard. Therefore, one limitation of our work is that we do not
+visualize estimates with larger uncertainties. Furthermore, though our
 dropdown filtering implementation of the census's hierarchical
 subconcepts captures the vast majority of variables effectively, it is
 not always perfect. On some variables, the nested subsections are
 somewhat unintuitive. For example, the variable ``Hispanic or Latino
 Origin by Race'' has dropdown options for ``Race'' and ``Race
 (Detail)''. It is unclear what the distinction between these two
-suboptions are, and this limits the comprehensibility of our tool.
-Finally, we are limited in the content of our dataset. The American
+suboptions is, and this limits the comprehensibility of our tool.
+Additionally, we are limited in the content of our dataset. The American
 Community Survey only contains information on the social, demographic,
 housing, and economic status of the population. Users searching for
 additional metrics about the population of Connecticut would not be
@@ -992,9 +994,9 @@ served by the dashboard. Finally, the American Community Survey is not
 as geographically fine as the Decennial Census, which has data down to
 the block level.
 
-\subsection{Future work}\label{future-work}
+\subsection{Future Work}\label{future-work}
 
-A principal challenge in working with Census data is helping reporters
+A principal challenge in working with census data is helping reporters
 sort through thousands of concepts to identify the correct variable for
 their query. Our ``Find Variables'' tab integrates a search feature and
 beat coding to attempt to lessen this hurdle. However, if a reporter
@@ -1003,16 +1005,16 @@ find what they are looking for (a search for ``car'' will not yield
 results because census concepts use ``vehicle'' instead). One possible
 solution to this ``fuzzy matching'' problem would be to use a Large
 Language Model to generate a list of 10-15 related keywords for each
-concept, then, add these keywords to the backend search logic so a
+concept, then add these keywords to the backend search logic so a
 greater breadth of search results are returned for each query. Another
 solution, proposed by our project sponsor, would be to train an AI
 chatbot on the census subject definitions, so users could have a
-natural-language conversation to get suggestions for variables to
-use.{[}source{]}
+natural-language conversation to get suggestions for variables to use
+(Eichhorst 2026).
 
 Another potential feature to be added to the dashboard is an
 Authorization and Personal Account system. This would enable reporters
-to log-in and create a personalized user profile. Profiles could allow
+to log in and create a personalized user profile. Profiles could allow
 reporters to save frequently accessed views, cache a different list of
 variables, and carry over settings between multiple visits. It would
 also allow for more structured and targeted new-user guidance, for
@@ -1022,7 +1024,7 @@ Finally, the scope of the tool can be expanded to be an all-in-one data
 dashboard that includes data sources beyond the American Community
 Survey. In conversation with our project sponsor, we identify CT Data
 Collaborative, Data Haven, the Associated Press, the CT Open Data
-Portal, and the US Department of Labor as potential data sources to
+Portal, and the U.S. Department of Labor as potential data sources to
 expand the capability of the dashboard.
 
 \subsection{Final thoughts}\label{final-thoughts}
@@ -1047,7 +1049,7 @@ evaluate the success of these two goals.
 \begin{quote}
 ``From what I saw today, I think the dashboard has a good variety of
 data that could be useful to me in stories/my broader reporting.'' --
-P.R. Lockheart, Business Reporter at the CT Mirror (Lockhart 2026)
+P.R. Lockhart, Business Reporter at the CT Mirror (Lockhart 2026)
 \end{quote}
 
 From this testimony, we conclude that we have accomplished our first
@@ -1081,12 +1083,6 @@ information across twenty years of the American Community Survey.
 
 \begin{table}
 
-\caption{\label{tbl-dimensions}An excerpt of \texttt{table\_dimensions},
-filtered to one concept, B2202. Note the sixteen rows corresponding to
-unique paths to reach the sixteen leaf nodes of the tree. The dimension
-columns are mapped to levels on the concept tree, with NAs filling in
-dimensions where the path is shorter.}
-
 \centering{
 
 \begin{verbatim}
@@ -1113,6 +1109,12 @@ dimensions where the path is shorter.}
 
 }
 
+\caption{\label{tbl-dimensions}An excerpt of \texttt{table\_dimensions},
+filtered to one concept, B22002. Note the sixteen rows corresponding to
+unique paths to reach the sixteen leaf nodes of the tree. The dimension
+columns are mapped to levels on the concept tree, with NAs filling in
+dimensions where the path is shorter.}
+
 \end{table}%
 
 \section{Ethical statement}\label{ethical-statement}
@@ -1121,16 +1123,16 @@ In developing the CT Mirror Data Dashboard, in addition to querying
 Google, on rare occasions, we also used Google AI for guidance in
 coding. In particular, we used chatbot queries to debug and to discover
 new R functions. However, we did not allow AI to gain access to any
-project files or make design decisions. We acknowlege that using
+project files or make design decisions. We acknowledge that using
 Artificial Intelligence could lead to environmental, social, or ethical
 consequences, and we take full ownership of the output of our work.
 
 Regarding the data itself, we are limited by how the Census Bureau
 delineates demographic categories. For instance, many variables are
 broken down by sex, with the only two options as ``Male'' and
-``Female''. This erases the experiences of Connecticut residents who's
+``Female''. This erases the experiences of Connecticut residents whose
 gender identity may fall between these two categories, such as intersex,
-nonbinary, or transgender individuals. Similarly, the Census's
+nonbinary, or transgender individuals. Similarly, the Census Bureau's
 distinction between Family Households and Non-family households
 perpetuates traditional ideas of the ``nuclear family''.
 
@@ -1162,6 +1164,11 @@ Policies, Voter Turnout Grew.''} In \emph{CT Mirror}.
 \bibitem[\citeproctext]{ref-user-testing-sandy}
 Battulga, Sandy. 2026. \emph{CT Mirror Data Dashboard User Testing}.
 \url{https://docs.google.com/document/d/1LXMbLmMmdPjSZaV70Ni_VY4WyPa2ki8H/edit?usp=sharing&rtpof=true&sd=true}.
+
+\bibitem[\citeproctext]{ref-bureau_sample_2026}
+Bureau, U. S. Census. 2026. {``Sample {ACS} \& {PRCS} {Forms} and
+{Instructions}.''} In \emph{Census.gov}.
+\url{https://www.census.gov/programs-surveys/acs/about/forms-and-instructions.html}.
 
 \bibitem[\citeproctext]{ref-shiny}
 Chang, Winston, Joe Cheng, JJ Allaire, et al. 2026. \emph{Shiny: Web
@@ -1209,17 +1216,17 @@ Tillman, Laura. 2026. \emph{CT Mirror Data Dashboard User Testing}.
 \url{https://docs.google.com/document/d/1LXMbLmMmdPjSZaV70Ni_VY4WyPa2ki8H/edit?usp=sharing&rtpof=true&sd=true}.
 
 \bibitem[\citeproctext]{ref-us_census_bureau_american_2026}
-US Census Bureau. 2026a. {``American {Community} {Survey} ({ACS}).''} In
-\emph{Census.gov}.
+U.S. Census Bureau. 2026a. {``American {Community} {Survey} ({ACS}).''}
+In \emph{Census.gov}.
 \url{https://www.census.gov/programs-surveys/acs.html}.
 
 \bibitem[\citeproctext]{ref-us_census_bureau_american_2026-1}
-US Census Bureau. 2026b. {``American {Community} {Survey} {Information}
-{Guide}.''} In \emph{Census.gov}.
+U.S. Census Bureau. 2026b. {``American {Community} {Survey}
+{Information} {Guide}.''} In \emph{Census.gov}.
 \url{https://www.census.gov/programs-surveys/acs/about/information-guide.html}.
 
 \bibitem[\citeproctext]{ref-us_census_bureau_census_2026}
-US Census Bureau. 2026c. \emph{Census {Business} {Builder}}.
+U.S. Census Bureau. 2026c. \emph{Census {Business} {Builder}}.
 \url{https://cbb.census.gov/cbb/\#view=map&industries=00&clusterName=Custom+Industries&geoType=state&dataVariable=33&dashboardVars=15-17-1-64&centerX=-10802692&centerY=4568679&level=4&theme=default&dynHeader=Custom+Region}.
 
 \bibitem[\citeproctext]{ref-tigris}
@@ -1227,7 +1234,7 @@ Walker, Kyle. 2023. \emph{Tigris: Load Census TIGER/Line Shapefiles}.
 \url{https://CRAN.R-project.org/package=tigris}.
 
 \bibitem[\citeproctext]{ref-tidycensus}
-Walker, Kyle, and Matt Herman. 2025. \emph{Tidycensus: Load US Census
+Walker, Kyle, and Matt Herman. 2025. \emph{Tidycensus: Load u.s. Census
 Boundary and Attribute Data as 'Tidyverse' and 'Sf'-Ready Data Frames}.
 \url{https://CRAN.R-project.org/package=tidycensus}.
 
