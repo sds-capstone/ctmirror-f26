@@ -222,6 +222,8 @@ datasets to the needs of a specific newsroom.
 \end{abstract}
 
 
+\newpage
+
 \section{Introduction}\label{introduction}
 
 The Connecticut (CT) Mirror is a Pulitzer Prize-winning non-profit
@@ -288,7 +290,9 @@ data.
 }
 
 \caption{\label{fig-cbb}Census Business Builder home screen. Note the
-multiple pop-ups and low data-ink ratio.}
+multiple pop-ups and low data-ink ratio, which refers to how much of the
+screen's visual space is taken up by distracting interface elements
+rather than actual data.}
 
 \end{figure}%
 
@@ -301,6 +305,8 @@ Dashboard delivers a time series analysis of variable trends over time.
 Additionally, the final dashboard is streamlined to provide reporters
 with the most relevant information as quickly as possible, leaving out
 details that would contribute to user confusion.
+
+\newpage
 
 \section{Data}\label{sec-data}
 
@@ -327,8 +333,9 @@ Bureau 2026b).
 }
 
 \caption{\label{fig-survey}Informational ACS survey sample from 2026
-(Bureau 2026). Question 5 asks the survey respondent about
-Hispanic/Latino origin, which corresponds to the census concept B03003.}
+(U.S. Census Bureau 2026d). Question 5 asks the survey respondent about
+Hispanic, Latino, or Spanish origin, which corresponds to the census
+concept B03003.}
 
 \end{figure}%
 
@@ -482,6 +489,8 @@ the first three, and is choosing to filter to either a Male householder
 or a Female householder.}
 
 \end{figure}%
+
+\newpage
 
 \subsection{Aggregation Logic for Non-Additive
 Quantities}\label{aggregation-logic-for-non-additive-quantities}
@@ -673,11 +682,12 @@ for mapping and charting.
 
 \section{Results}\label{sec-results}
 
-The main result of this project is the CT Mirror Census Data Dashboard.
-In this section, we first show how beat coding reshapes the ACS for
-reporters. We then walk through each tab of the dashboard and the
-reporting problem it solves. Next, we reproduce the statistics from our
-motivating article to show how a reporter uses the tool.
+The main result of this project is the CT Mirror Census Data Dashboard,
+available \href{https://zoekhan.shinyapps.io/ctmirror/}{here}. In this
+section, we first show how beat coding reshapes the ACS for reporters.
+We then walk through each tab of the dashboard and the reporting problem
+it solves. Next, we reproduce the statistics from our motivating article
+to show how a reporter uses the tool.
 
 \subsection{Reorganizing the ACS for a
 Newsroom}\label{reorganizing-the-acs-for-a-newsroom}
@@ -738,6 +748,18 @@ Notebook}}
 The dashboard (Figure~\ref{fig-dashboard-overview}) has a shared sidebar
 and five tabs: Home, Compare Towns, Find Variables, Data, and About.
 
+\textbf{Home:} This tab serves the first goal of the project: comparing
+towns and observing trends. A choropleth map shades each of the 169
+towns by its value for the selected variable. Hovering over a town shows
+the percentage with its count and total, which lets reporters tell a
+large share of a small town apart from a large share of a large city.
+Towns whose margin of error exceeds the estimate are shown in gray
+rather than in color. Beside the map, a summary panel lists the three
+highest and three lowest towns along with the Connecticut and U.S.
+values, and links to the full table on the Data tab. Below the map, a
+line chart plots the same selection statewide from 2005 to 2025, using
+1-year estimates.
+
 \begin{figure}
 
 \centering{
@@ -748,14 +770,12 @@ and five tabs: Home, Compare Towns, Find Variables, Data, and About.
 
 \caption{\label{fig-dashboard-overview}The CT Mirror Census Data
 Dashboard, showing the Home tab with Hispanic or Latino Origin by race
-as the variable selected. The sidebar on the left holds the beat,
-variable, and filter selections, and every tab reads from it. The Home
-tab shows a town map with a summary panel listing the three highest and
-three lowest towns, along with the Connecticut and U.S. values. A
-statewide trend chart (not shown) sits below the map. In contrast, the
-Census Business Builder (Figure~\ref{fig-cbb}) asks the user to choose
-an industry, a geography level, and a primary variable before it shows
-any data.}
+as the variable selected. The Home tab shows a town map with a summary
+panel listing the three highest and three lowest towns, along with the
+Connecticut and U.S. values. A statewide trend chart (not shown) sits
+below the map. In contrast, the Census Business Builder
+(Figure~\ref{fig-cbb}) asks the user to choose an industry, a geography
+level, and a primary variable before it shows any data.}
 
 \end{figure}%
 
@@ -763,24 +783,11 @@ any data.}
 searchable dropdowns. Each beat opens on a default variable; for
 example, the Human Services beat opens on SNAP receipt. Below these, the
 sidebar builds one filter per table dimension. A \textbf{Percent Of}
-control sets the denominator. For example, with \emph{Male} and
-\emph{Under 5 years} selected, the reporter can choose among the share
-of everyone, the share of males who are under 5, and the share of
-under-5s who are male. Medians and indexes cannot be added up, so for
-these the dashboard shows one line at a time. Every tab reads from the
-sidebar, so a selection made once carries across the whole dashboard.
+control sets the denominator, as described in Section~\ref{sec-methods}.
+Every tab reads from the sidebar, so a selection made once carries
+across the whole dashboard.
 
-\textbf{Home:} This tab serves the first goal of the project: comparing
-towns and observing trends. A choropleth map shades each of the 169
-towns by its value for the selected variable. Hovering over a town shows
-the percentage with its count and total, which lets reporters tell a
-large share of a small town apart from a large share of a large city.
-Towns whose margin of error exceeds the estimate are shown in gray
-rather than shaded. Beside the map, a summary panel lists the three
-highest and three lowest towns along with the Connecticut and U.S.
-values, and links to the full table on the Data tab. Below the map, a
-line chart plots the same selection statewide from 2005 to 2025, using
-1-year estimates.
+\newpage
 
 \textbf{Compare Towns:} The Home tab shows every town in the latest
 release and the state over time. This tab joins the two. A reporter
@@ -813,6 +820,8 @@ wide variation between towns within Connecticut. Hartford, with about
 national average, whereas Greenwich, at around 4\%, is far below.}
 
 \end{figure}%
+
+\newpage
 
 \textbf{Find Variables:} This tab lists all 1,199 concepts with their
 beat tags in a filterable, keyword-searchable table. An \textbf{Already
@@ -999,18 +1008,17 @@ the block level.
 A principal challenge in working with census data is helping reporters
 sort through thousands of concepts to identify the correct variable for
 their query. Our ``Find Variables'' tab integrates a search feature and
-beat coding to attempt to lessen this hurdle. However, if a reporter
-doesn't know the exact language used in a concept title, they will not
-find what they are looking for (a search for ``car'' will not yield
-results because census concepts use ``vehicle'' instead). One possible
-solution to this ``fuzzy matching'' problem would be to use a Large
-Language Model to generate a list of 10-15 related keywords for each
-concept, then add these keywords to the backend search logic so a
-greater breadth of search results are returned for each query. Another
-solution, proposed by our project sponsor, would be to train an AI
-chatbot on the census subject definitions, so users could have a
-natural-language conversation to get suggestions for variables to use
-(Eichhorst 2026).
+beat coding to lessen this hurdle. However, if a reporter does not know
+the exact language used in a concept title, they will not find what they
+are looking for (a search for ``car'' will not yield results because
+census concepts use ``vehicle'' instead). One possible solution to this
+``fuzzy matching'' problem would be to use a Large Language Model to
+generate a list of 10-15 related keywords for each concept, then add
+these keywords to the backend search logic so a greater breadth of
+search results are returned for each query. Another solution, proposed
+by our project sponsor, would be to train an AI chatbot on the census
+subject definitions, so users could have a natural-language conversation
+to get suggestions for variables to use (Eichhorst 2026).
 
 Another potential feature to be added to the dashboard is an
 Authorization and Personal Account system. This would enable reporters
@@ -1027,7 +1035,7 @@ Collaborative, Data Haven, the Associated Press, the CT Open Data
 Portal, and the U.S. Department of Labor as potential data sources to
 expand the capability of the dashboard.
 
-\subsection{Final thoughts}\label{final-thoughts}
+\subsection{Final Thoughts}\label{final-thoughts}
 
 In building this tool, we identify two main goals:
 
@@ -1048,8 +1056,8 @@ evaluate the success of these two goals.
 
 \begin{quote}
 ``From what I saw today, I think the dashboard has a good variety of
-data that could be useful to me in stories/my broader reporting.'' --
-P.R. Lockhart, Business Reporter at the CT Mirror (Lockhart 2026)
+data that could be useful to me in stories and my broader reporting.''
+-- P.R. Lockhart, Business Reporter at the CT Mirror (Lockhart 2026)
 \end{quote}
 
 From this testimony, we conclude that we have accomplished our first
@@ -1071,7 +1079,7 @@ the ACS {[}offers{]}'' -- Theo Peck-Suzuki, Education Reporter at the CT
 Mirror (Peck-Suzuki 2026)
 \end{quote}
 
-Meanwhile, even if reporters don't have a specific statistic in mind
+Meanwhile, even if reporters do not have a specific statistic in mind
 when they visit the data dashboard, according to both Laura and Theo,
 they are able to discover new trends and variables through the use of
 the tool. Thus, we can reasonably conclude that our dashboard fulfills
@@ -1118,10 +1126,10 @@ dimensions where the path is shorter.}
 
 \end{table}%
 
-\section{Ethical statement}\label{ethical-statement}
+\section{Ethical Statement}\label{ethical-statement}
 
 In developing the CT Mirror Data Dashboard, in addition to querying
-Google, on rare occasions, we also used Google AI for guidance in
+Google, on rare occasions, we also used Google Gemini for guidance in
 coding. In particular, we used chatbot queries to debug and to discover
 new R functions. However, we did not allow AI to gain access to any
 project files or make design decisions. We acknowledge that using
@@ -1152,6 +1160,8 @@ SDS 410. Finally, we are extremely grateful to our project sponsor, CT
 Mirror Data Reporter Angela Eichhorst, for her consistent support and
 encouragement at every phase of development.
 
+\newpage
+
 \section*{References}\label{references}
 \addcontentsline{toc}{section}{References}
 
@@ -1165,11 +1175,6 @@ Policies, Voter Turnout Grew.''} In \emph{CT Mirror}.
 \bibitem[\citeproctext]{ref-user-testing-sandy}
 Battulga, Sandy. 2026. \emph{CT Mirror Data Dashboard User Testing}.
 \url{https://docs.google.com/document/d/1LXMbLmMmdPjSZaV70Ni_VY4WyPa2ki8H/edit?usp=sharing&rtpof=true&sd=true}.
-
-\bibitem[\citeproctext]{ref-bureau_sample_2026}
-Bureau, U. S. Census. 2026. {``Sample {ACS} \& {PRCS} {Forms} and
-{Instructions}.''} In \emph{Census.gov}.
-\url{https://www.census.gov/programs-surveys/acs/about/forms-and-instructions.html}.
 
 \bibitem[\citeproctext]{ref-shiny}
 Chang, Winston, Joe Cheng, JJ Allaire, et al. 2026. \emph{Shiny: Web
@@ -1229,6 +1234,11 @@ U.S. Census Bureau. 2026b. {``American {Community} {Survey}
 \bibitem[\citeproctext]{ref-us_census_bureau_census_2026}
 U.S. Census Bureau. 2026c. \emph{Census {Business} {Builder}}.
 \url{https://cbb.census.gov/cbb/\#view=map&industries=00&clusterName=Custom+Industries&geoType=state&dataVariable=33&dashboardVars=15-17-1-64&centerX=-10802692&centerY=4568679&level=4&theme=default&dynHeader=Custom+Region}.
+
+\bibitem[\citeproctext]{ref-bureau_sample_2026}
+U.S. Census Bureau. 2026d. {``Sample {ACS} \& {PRCS} {Forms} and
+{Instructions}.''} In \emph{Census.gov}.
+\url{https://www.census.gov/programs-surveys/acs/about/forms-and-instructions.html}.
 
 \bibitem[\citeproctext]{ref-tigris}
 Walker, Kyle. 2023. \emph{Tigris: Load Census TIGER/Line Shapefiles}.
