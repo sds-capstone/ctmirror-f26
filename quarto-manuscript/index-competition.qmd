@@ -297,7 +297,7 @@ In developing the CT Mirror Data Dashboard, in addition to querying Google, on r
 
 Regarding the data itself, we are limited by how the Census Bureau delineates demographic categories. For instance, many variables are broken down by sex, with the only two options as "Male" and "Female". This erases the experiences of Connecticut residents whose gender identity may fall between these two categories, such as intersex, nonbinary, or transgender individuals. Similarly, the Census Bureau's distinction between Family Households and Non-family households perpetuates traditional ideas of the "nuclear family". 
 
-We would like to emphasize that the numbers on the dashboard represent real people. The metrics and statistics from the dashboard tell only *part* of the full story and should be used in context. We stand fully behind our work.
+We would like to emphasize that the numbers on the dashboard represent real people. The metrics and statistics from the dashboard tell only *part* of the full story and should be used in context. We stand fully behind our work. Furthermore, Sasha Allen and Angela Eichhorst provided informed consent to be identified by name in this paper. In addition, The Connecticut Mirror granted permission for this work to be submitted for competition.
 
 ```{=latex}
 \newpage
