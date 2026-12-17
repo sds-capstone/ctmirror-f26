@@ -186,14 +186,14 @@ by_beat <- coding |>
 
 # Totals count each concept once, however many beats it carries
 total <- tibble(
-  beat = "**Unique total**",
+  beat = "**Unique Total**",
   concepts = paste0("**", fmt(n_distinct(coding$table)), "**"),
   high_priority = paste0("**", fmt(n_distinct(coding$table[coding$high_priority])), "**")
 )
 
 bind_rows(by_beat, total) |>
   kable(
-    col.names = c("Beat", "Concepts tagged", "High-priority concepts"),
+    col.names = c("Beat", "Concepts Tagged", "High-Priority Concepts"),
     align = c("l", "r", "r")
   )
 ```
@@ -204,7 +204,7 @@ The dashboard (@fig-dashboard-overview) has a shared sidebar and five tabs: Home
 
 ![The CT Mirror Census Data Dashboard, showing the Home tab with Hispanic or Latino Origin by race as the variable selected. The sidebar on the left holds the beat, variable, and filter selections, and every tab reads from it. The Home tab shows a town map with a summary panel listing the three highest and three lowest towns, along with the Connecticut and U.S. values. A statewide trend chart (not shown) sits below the map. In contrast, the Census Business Builder (@fig-cbb) asks the user to choose an industry, a geography level, and a primary variable before it shows any data.](images/dashboard-overview.png){#fig-dashboard-overview}
 
-**Sidebar:** The reporter picks a beat and then a variable from searchable dropdowns. Each beat opens on a default variable; for example, the Human Services beat opens on SNAP receipt. Below these, the sidebar builds one filter per table dimension. A **Percent of** control sets the denominator. For example, with *Male* and *Under 5 years* selected, the reporter can choose among the share of everyone, the share of males who are under 5, and the share of under-5s who are male. Medians and indexes cannot be added up, so for these the dashboard shows one line at a time. Every tab reads from the sidebar, so a selection made once carries across the whole dashboard.
+**Sidebar:** The reporter picks a beat and then a variable from searchable dropdowns. Each beat opens on a default variable; for example, the Human Services beat opens on SNAP receipt. Below these, the sidebar builds one filter per table dimension. A **Percent Of** control sets the denominator. For example, with *Male* and *Under 5 years* selected, the reporter can choose among the share of everyone, the share of males who are under 5, and the share of under-5s who are male. Medians and indexes cannot be added up, so for these the dashboard shows one line at a time. Every tab reads from the sidebar, so a selection made once carries across the whole dashboard.
 
 **Home:** This tab serves the first goal of the project: comparing towns and observing trends. A choropleth map shades each of the 169 towns by its value for the selected variable. Hovering over a town shows the percentage with its count and total, which lets reporters tell a large share of a small town apart from a large share of a large city. Towns whose margin of error exceeds the estimate are shown in gray rather than shaded. Beside the map, a summary panel lists the three highest and three lowest towns along with the Connecticut and U.S. values, and links to the full table on the Data tab. Below the map, a line chart plots the same selection statewide from 2005 to 2025, using 1-year estimates.
 
@@ -276,7 +276,7 @@ From this testimony, we conclude that we have accomplished our first goal. When 
 
 > “I would say [the Find Variables tab] was very straightforward. Being able to type in sort of a keyword to see if the variable existed was helpful, since I'm not intimately familiar with every variable that the ACS [offers]” – Theo Peck-Suzuki, Education Reporter at the CT Mirror [@user-testing-theo]
 
-Meanwhile, even if reporters don't have a specific statistic in mind when they visit the data dashboard, according to both Laura and Theo, they are able to discover new trends and variables through the use of the tool. Thus, we succeed in goal #2. Through numerous visualizations, summary panels, and interactive tables, the Connecticut Mirror Data Dashboard exposes CT Mirror reporters to a wealth of demographic information across twenty years of the American Community Survey. 
+Meanwhile, even if reporters don't have a specific statistic in mind when they visit the data dashboard, according to both Laura and Theo, they are able to discover new trends and variables through the use of the tool. Thus, we can reasonably conclude that our dashboard fulfills our second goal. Through numerous visualizations, summary panels, and interactive tables, the Connecticut Mirror Data Dashboard exposes CT Mirror reporters to a wealth of demographic information across twenty years of the American Community Survey. 
 
 ## Appendix {.appendix}
 
