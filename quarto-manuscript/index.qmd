@@ -146,13 +146,13 @@ Two reporters had trouble sharing their screens on work laptops, which shortened
 - Find Variables no longer uses "API" or "High Priority" in its interface.
 - Variable names say what they measure: "Median Value (Dollars)" is now "Median Home Value (Dollars)" in the sidebar, chart titles, and downloads.
 
-We also added the About tab, and we are adding a tutorial and a Help tab, in response to Laura's request for a short guide that greets new users. We return to the remaining suggestions, such as fuzzy search and clickable towns, in @sec-conclusion.
+We also added the About tab, a Help tab, and a click-through tutorial that greets new users, in response to Laura's request for a short guide and Sandy's comment that learning the dashboard "takes some clicking around." We return to the remaining suggestions, such as fuzzy search, in @sec-conclusion.
 
-With four participants, these results show where the interface is unclear, not how often each problem occurs. Every reporter also received a tour from a team member immediately before testing, which a reporter opening the dashboard alone would not have.
+With four participants, these results show where the interface is unclear, not how often each problem occurs. Every reporter also received a tour from a team member immediately before testing, which a reporter opening the dashboard alone would not have. The tutorial now gives new users a shorter version of that tour.
 
 ### Software
 
-We produced code in R version 4.5.1. We used the packages `shiny` [@shiny] and `bslib` [@bslib] to construct an interactive website, `tidycensus` [@tidycensus] for API calls, `tigris` [@tigris] for shapefiles, and `leaflet` [@leaflet] and `plotly` [@plotly] for mapping and charting.
+We produced code in R version 4.5.1. We used the packages `shiny` [@shiny] and `bslib` [@bslib] to construct an interactive website, `tidycensus` [@tidycensus] for API calls, `tigris` [@tigris] for shapefiles, `leaflet` [@leaflet] and `plotly` [@plotly] for mapping and charting, and the JavaScript library driver.js [@driverjs] for the tutorial.
 
 ## Results {#sec-results}
 
@@ -212,7 +212,7 @@ bind_rows(by_beat, total) |>
 
 ### Dashboard Overview 
 
-The dashboard (@fig-dashboard-overview) has a shared sidebar and five tabs: Home, Compare Towns, Find Variables, Data, and About.
+The dashboard (@fig-dashboard-overview) has a shared sidebar and six tabs: Home, Compare Towns, Find Variables, Data, About, and Help. New visitors are also offered a short tutorial.
 
 **Home:** This tab serves the first goal of the project: comparing towns and observing trends. A choropleth map shades each of the 169 towns by its value for the selected variable. Hovering over a town shows the percentage with its count and total, which lets reporters tell a large share of a small town apart from a large share of a large city. Towns whose margin of error exceeds the estimate are shown in gray rather than in color. Beside the map, a summary panel lists the three highest and three lowest towns along with the Connecticut and U.S. values, and links to the full table on the Data tab. Below the map, a line chart plots the same selection statewide from 2005 to 2025, using 1-year estimates.
 
@@ -241,6 +241,10 @@ The dashboard (@fig-dashboard-overview) has a shared sidebar and five tabs: Home
 ![The CT Mirror Census Data Dashboard, showing the Data tab with "Hispanic or Latino Origin" as the variable selected. The table populating the map is displayed, while two more tables corresponding to the statewide and compare town time series are lower on the page, out of view. Note that the user has arranged the towns by descending percentages (darkened downward facing triangle), producing a ranked list of towns by Hispanic or Latino populations.](images/data-tab.png){#fig-data-tab}
 
 **About:** This tab explains what the ACS is, how 1-year and 5-year estimates differ, and which estimates feed each table on the Data tab.
+
+**Help:** This tab gives step-by-step instructions for each tab and answers frequently asked questions, such as why some towns are gray, why the map and the statewide trend can disagree, and why 2020 is missing from the trend.
+
+**Tutorial:** The first time a reporter opens the dashboard, a pop-up offers a short tour or the option to skip it. The tour has eleven steps. It highlights the beat and variable menus, the map, the summary panel, and the trend chart, then points to each of the other tabs. Each step dims the rest of the page and explains one feature in a sentence or two. The browser remembers that the pop-up was shown, so returning reporters are not asked again, and the tour can be restarted from the Help tab. The tutorial responds to the user testing finding that navigation made sense only once reporters knew where everything was.
 
 ### Application 
 
@@ -275,7 +279,7 @@ Our work is limited in its implementation of error, variable subconcepts, and in
 
 A principal challenge in working with census data is helping reporters sort through thousands of concepts to identify the correct variable for their query. Our "Find Variables" tab integrates a search feature and beat coding to lessen this hurdle. However, if a reporter does not know the exact language used in a concept title, they will not find what they are looking for (a search for "car" will not yield results because census concepts use "vehicle" instead). One possible solution to this "fuzzy matching" problem would be to use a Large Language Model to generate a list of 10-15 related keywords for each concept, then add these keywords to the backend search logic so a greater breadth of search results are returned for each query. Another solution, proposed by our project sponsor, would be to train an AI chatbot on the census subject definitions, so users could have a natural-language conversation to get suggestions for variables to use [@eichhorst_connecticut_2026]. 
 
-Another potential feature to be added to the dashboard is an Authorization and Personal Account system. This would enable reporters to log in and create a personalized user profile. Profiles could allow reporters to save frequently accessed views, cache a different list of variables, and carry over settings between multiple visits. It would also allow for more structured and targeted new-user guidance, for example, a tutorial that only appears for new user profiles. 
+Another potential feature to be added to the dashboard is an Authorization and Personal Account system. This would enable reporters to log in and create a personalized user profile. Profiles could allow reporters to save frequently accessed views, cache a different list of variables, and carry over settings between multiple visits. It would also make new-user guidance more reliable. The tutorial currently relies on the browser to remember whether a reporter has seen it, so it appears again on a new device or after the browser's data is cleared. With accounts, it could appear once per reporter. 
 
 Finally, the scope of the tool can be expanded to be an all-in-one data dashboard that includes data sources beyond the American Community Survey. In conversation with our project sponsor, we identify CT Data Collaborative, Data Haven, the Associated Press, the CT Open Data Portal, and the U.S. Department of Labor as potential data sources to expand the capability of the dashboard.
 
