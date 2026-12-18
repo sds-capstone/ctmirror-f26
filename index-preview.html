@@ -9,7 +9,7 @@
     <meta name="author" content="Zoe Khan">
     <meta name="author" content="Bayansulu Tulepbayeva">
     <meta name="author" content="Ellie Zdancewic">
-    <meta name="dcterms.date" content="2026-12-17">
+    <meta name="dcterms.date" content="2026-12-18">
     <meta name="keywords" content="Connecticut, Census">
 
     <title>Reflecting Reality: Census Data for the Connecticut Mirror</title>
@@ -237,10 +237,10 @@
 <meta name="citation_author" content="Zoe Khan">
 <meta name="citation_author" content="Bayansulu Tulepbayeva">
 <meta name="citation_author" content="Ellie Zdancewic">
-<meta name="citation_publication_date" content="2026-12-17">
-<meta name="citation_cover_date" content="2026-12-17">
+<meta name="citation_publication_date" content="2026-12-18">
+<meta name="citation_cover_date" content="2026-12-18">
 <meta name="citation_year" content="2026">
-<meta name="citation_online_date" content="2026-12-17">
+<meta name="citation_online_date" content="2026-12-18">
 <meta name="citation_language" content="en">
 <meta name="citation_reference" content="citation_title=American Community Survey (ACS); citation_abstract=The American Community Survey is the premier source for information about America’s changing population, housing and workforce.; citation_author=U.S. Census Bureau; citation_publication_date=2026; citation_cover_date=2026; citation_year=2026; citation_fulltext_html_url=https://www.census.gov/programs-surveys/acs.html; citation_journal_title=Census.gov;">
 <meta name="citation_reference" content="citation_title=American Community Survey Information Guide; citation_abstract=You have questions. We have answers! &amp;mdash; in the ACS Information Guide &amp;mdash; a comprehensive guide to all things ACS.; citation_author=U.S. Census Bureau; citation_publication_date=2026; citation_cover_date=2026; citation_year=2026; citation_fulltext_html_url=https://www.census.gov/programs-surveys/acs/about/information-guide.html; citation_journal_title=Census.gov;">
@@ -260,6 +260,7 @@
 <meta name="citation_reference" content="citation_title=CT mirror data dashboard user testing; citation_author=Theo Peck-Suzuki; citation_publication_date=2026; citation_cover_date=2026; citation_year=2026; citation_fulltext_html_url=https://docs.google.com/document/d/1LXMbLmMmdPjSZaV70Ni_VY4WyPa2ki8H/edit?usp=sharing&amp;rtpof=true&amp;sd=true;">
 <meta name="citation_reference" content="citation_title=CT mirror data dashboard user testing; citation_author=P. R. Lockhart; citation_publication_date=2026; citation_cover_date=2026; citation_year=2026; citation_fulltext_html_url=https://docs.google.com/document/d/1LXMbLmMmdPjSZaV70Ni_VY4WyPa2ki8H/edit?usp=sharing&amp;rtpof=true&amp;sd=true;">
 <meta name="citation_reference" content="citation_title=CT mirror data dashboard user testing; citation_author=Laura Tillman; citation_publication_date=2026; citation_cover_date=2026; citation_year=2026; citation_fulltext_html_url=https://docs.google.com/document/d/1LXMbLmMmdPjSZaV70Ni_VY4WyPa2ki8H/edit?usp=sharing&amp;rtpof=true&amp;sd=true;">
+<meta name="citation_reference" content="citation_title=Driver.js; citation_author=Kamran Ahmed; citation_publication_date=2026; citation_cover_date=2026; citation_year=2026; citation_fulltext_html_url=https://github.com/kamranahmedse/driver.js;">
 </head>
 
   <body class="quarto-notebook quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -324,7 +325,7 @@
                 <div>
             <div class="quarto-title-meta-heading">Published</div>
             <div class="quarto-title-meta-contents">
-              <p class="date">December 17, 2026</p>
+              <p class="date">December 18, 2026</p>
             </div>
           </div>
           
@@ -593,12 +594,12 @@ Table&nbsp;1: Task completion by reporter. “Prompted” means the moderator po
 <li>Find Variables no longer uses “API” or “High Priority” in its interface.</li>
 <li>Variable names say what they measure: “Median Value (Dollars)” is now “Median Home Value (Dollars)” in the sidebar, chart titles, and downloads.</li>
 </ul>
-<p>We also added the About tab, and we are adding a tutorial and a Help tab, in response to Laura’s request for a short guide that greets new users. We return to the remaining suggestions, such as fuzzy search and clickable towns, in <a href="#sec-conclusion" class="quarto-xref">Section&nbsp;5</a>.</p>
-<p>With four participants, these results show where the interface is unclear, not how often each problem occurs. Every reporter also received a tour from a team member immediately before testing, which a reporter opening the dashboard alone would not have.</p>
+<p>We also added an About tab with step-by-step instructions and answers to common questions, and a click-through tutorial that greets new users, in response to Laura’s request for a short guide and Sandy’s comment that learning the dashboard “takes some clicking around.” We return to the remaining suggestions, such as fuzzy search, in <a href="#sec-conclusion" class="quarto-xref">Section&nbsp;5</a>.</p>
+<p>With four participants, these results show where the interface is unclear, not how often each problem occurs. Every reporter also received a tour from a team member immediately before testing, which a reporter opening the dashboard alone would not have. The tutorial now gives new users a shorter version of that tour.</p>
 </section>
 <section id="software" class="level3" data-number="3.5">
 <h3 data-number="3.5" class="anchored" data-anchor-id="software"><span class="header-section-number">3.5</span> Software</h3>
-<p>We produced code in R version 4.5.1. We used the packages <code>shiny</code> <span class="citation" data-cites="shiny">(<a href="#ref-shiny" role="doc-biblioref">Chang et al. 2026</a>)</span> and <code>bslib</code> <span class="citation" data-cites="bslib">(<a href="#ref-bslib" role="doc-biblioref">Sievert et al. 2026</a>)</span> to construct an interactive website, <code>tidycensus</code> <span class="citation" data-cites="tidycensus">(<a href="#ref-tidycensus" role="doc-biblioref">Walker and Herman 2025</a>)</span> for API calls, <code>tigris</code> <span class="citation" data-cites="tigris">(<a href="#ref-tigris" role="doc-biblioref">Walker 2023</a>)</span> for shapefiles, and <code>leaflet</code> <span class="citation" data-cites="leaflet">(<a href="#ref-leaflet" role="doc-biblioref">Cheng et al. 2023</a>)</span> and <code>plotly</code> <span class="citation" data-cites="plotly">(<a href="#ref-plotly" role="doc-biblioref">Sievert 2020</a>)</span> for mapping and charting.</p>
+<p>We produced code in R version 4.5.1. We used the packages <code>shiny</code> <span class="citation" data-cites="shiny">(<a href="#ref-shiny" role="doc-biblioref">Chang et al. 2026</a>)</span> and <code>bslib</code> <span class="citation" data-cites="bslib">(<a href="#ref-bslib" role="doc-biblioref">Sievert et al. 2026</a>)</span> to construct an interactive website, <code>tidycensus</code> <span class="citation" data-cites="tidycensus">(<a href="#ref-tidycensus" role="doc-biblioref">Walker and Herman 2025</a>)</span> for API calls, <code>tigris</code> <span class="citation" data-cites="tigris">(<a href="#ref-tigris" role="doc-biblioref">Walker 2023</a>)</span> for shapefiles, <code>leaflet</code> <span class="citation" data-cites="leaflet">(<a href="#ref-leaflet" role="doc-biblioref">Cheng et al. 2023</a>)</span> and <code>plotly</code> <span class="citation" data-cites="plotly">(<a href="#ref-plotly" role="doc-biblioref">Sievert 2020</a>)</span> for mapping and charting, and the JavaScript library driver.js <span class="citation" data-cites="driverjs">(<a href="#ref-driverjs" role="doc-biblioref">Ahmed 2026</a>)</span> for the tutorial.</p>
 </section>
 </section>
 <section id="sec-results" class="level2" data-number="4">
@@ -753,7 +754,7 @@ Table&nbsp;2: Number of ACS 5-year concepts (2024 release) assigned to each beat
 </section>
 <section id="dashboard-overview" class="level3" data-number="4.2">
 <h3 data-number="4.2" class="anchored" data-anchor-id="dashboard-overview"><span class="header-section-number">4.2</span> Dashboard Overview</h3>
-<p>The dashboard (<a href="#fig-dashboard-overview" class="quarto-xref">Figure&nbsp;7</a>) has a shared sidebar and five tabs: Home, Compare Towns, Find Variables, Data, and About.</p>
+<p>The dashboard (<a href="#fig-dashboard-overview" class="quarto-xref">Figure&nbsp;7</a>) has a shared sidebar and five tabs: Home, Compare Towns, Find Variables, Data, and About. New visitors are also offered a short tutorial.</p>
 <p><strong>Home:</strong> This tab serves the first goal of the project: comparing towns and observing trends. A choropleth map shades each of the 169 towns by its value for the selected variable. Hovering over a town shows the percentage with its count and total, which lets reporters tell a large share of a small town apart from a large share of a large city. Towns whose margin of error exceeds the estimate are shown in gray rather than in color. Beside the map, a summary panel lists the three highest and three lowest towns along with the Connecticut and U.S. values, and links to the full table on the Data tab. Below the map, a line chart plots the same selection statewide from 2005 to 2025, using 1-year estimates.</p>
 <div id="fig-dashboard-overview" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -801,7 +802,8 @@ Figure&nbsp;10: The CT Mirror Census Data Dashboard, showing the Data tab with �
 </figcaption>
 </figure>
 </div>
-<p><strong>About:</strong> This tab explains what the ACS is, how 1-year and 5-year estimates differ, and which estimates feed each table on the Data tab.</p>
+<p><strong>About:</strong> This tab explains what the ACS is, how 1-year and 5-year estimates differ, and which estimates feed each table on the Data tab. Below that, it gives step-by-step instructions for each tab and answers frequently asked questions, such as why some towns are gray, why the map and the statewide trend can disagree, and why 2020 is missing from the trend. A button at the top restarts the tutorial.</p>
+<p><strong>Tutorial:</strong> The first time a reporter opens the dashboard, a pop-up offers a short tour or the option to skip it. The tour has ten steps. It highlights the beat and variable menus, the map, the summary panel, and the trend chart, then points to each of the other tabs. Each step dims the rest of the page and explains one feature in a sentence or two. The browser remembers that the pop-up was shown, so returning reporters are not asked again, and the tour can be restarted from the About tab. The tutorial responds to the user testing finding that navigation made sense only once reporters knew where everything was.</p>
 </section>
 <section id="application" class="level3" data-number="4.3">
 <h3 data-number="4.3" class="anchored" data-anchor-id="application"><span class="header-section-number">4.3</span> Application</h3>
@@ -848,7 +850,7 @@ Figure&nbsp;12: The Compare Towns tab showing the percent of households that rec
 <section id="future-work" class="level3" data-number="5.2">
 <h3 data-number="5.2" class="anchored" data-anchor-id="future-work"><span class="header-section-number">5.2</span> Future Work</h3>
 <p>A principal challenge in working with census data is helping reporters sort through thousands of concepts to identify the correct variable for their query. Our “Find Variables” tab integrates a search feature and beat coding to lessen this hurdle. However, if a reporter does not know the exact language used in a concept title, they will not find what they are looking for (a search for “car” will not yield results because census concepts use “vehicle” instead). One possible solution to this “fuzzy matching” problem would be to use a Large Language Model to generate a list of 10-15 related keywords for each concept, then add these keywords to the backend search logic so a greater breadth of search results are returned for each query. Another solution, proposed by our project sponsor, would be to train an AI chatbot on the census subject definitions, so users could have a natural-language conversation to get suggestions for variables to use <span class="citation" data-cites="eichhorst_connecticut_2026">(<a href="#ref-eichhorst_connecticut_2026" role="doc-biblioref">Eichhorst 2026</a>)</span>.</p>
-<p>Another potential feature to be added to the dashboard is an Authorization and Personal Account system. This would enable reporters to log in and create a personalized user profile. Profiles could allow reporters to save frequently accessed views, cache a different list of variables, and carry over settings between multiple visits. It would also allow for more structured and targeted new-user guidance, for example, a tutorial that only appears for new user profiles.</p>
+<p>Another potential feature to be added to the dashboard is an Authorization and Personal Account system. This would enable reporters to log in and create a personalized user profile. Profiles could allow reporters to save frequently accessed views, cache a different list of variables, and carry over settings between multiple visits. It would also make new-user guidance more reliable. The tutorial currently relies on the browser to remember whether a reporter has seen it, so it appears again on a new device or after the browser’s data is cleared. With accounts, it could appear once per reporter.</p>
 <p>Finally, the scope of the tool can be expanded to be an all-in-one data dashboard that includes data sources beyond the American Community Survey. In conversation with our project sponsor, we identify CT Data Collaborative, Data Haven, the Associated Press, the CT Open Data Portal, and the U.S. Department of Labor as potential data sources to expand the capability of the dashboard.</p>
 </section>
 <section id="final-thoughts" class="level3" data-number="5.3">
@@ -923,6 +925,9 @@ Table&nbsp;3: An excerpt of <code>table_dimensions</code>, filtered to one conce
 <section id="references" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="references">References</h2>
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-driverjs" class="csl-entry" role="listitem">
+Ahmed, Kamran. 2026. <em>Driver.js</em>. <a href="https://github.com/kamranahmedse/driver.js">https://github.com/kamranahmedse/driver.js</a>.
+</div>
 <div id="ref-allen_ct_2026" class="csl-entry" role="listitem">
 Allen, Sasha. 2026. <span>“In <span>CT</span> Towns Affected Heavily by <span>Trump</span> Policies, Voter Turnout Grew.”</span> In <em>CT Mirror</em>. <a href="https://ctmirror.org/2026/11/06/in-ct-towns-affected-heavily-by-trump-policies-voter-turnout-grew/">https://ctmirror.org/2026/11/06/in-ct-towns-affected-heavily-by-trump-policies-voter-turnout-grew/</a>.
 </div>
