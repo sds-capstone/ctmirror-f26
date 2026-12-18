@@ -1,0 +1,40 @@
+/* Tour popups */
+.driver-popover.ctm-tour {
+  font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  color: #1a1a1a;
+  border-top: 3px solid #b80000;
+  border-radius: 6px;
+  max-width: 340px;
+}
+.driver-popover.ctm-tour .driver-popover-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.driver-popover.ctm-tour .driver-popover-description {
+  font-size: .9rem;
+  line-height: 1.45;
+  color: #333;
+}
+.driver-popover.ctm-tour .driver-popover-progress-text {
+  color: #5f6368;
+  font-size: .8rem;
+}
+.driver-popover.ctm-tour .driver-popover-footer button {
+  font-family: inherit;
+  font-size: .85rem;
+  text-shadow: none;
+  border-radius: 4px;
+  padding: 4px 12px;
+  border: 1px solid #c9c9c9;
+  background: #fff;
+  color: #333;
+}
+.driver-popover.ctm-tour .driver-popover-next-btn {
+  background: #b80000 !important;
+  border-color: #b80000 !important;
+  color: #fff !important;
+}
+.driver-popover.ctm-tour .driver-popover-next-btn:hover {
+  background: #8f0000 !important;
+}
