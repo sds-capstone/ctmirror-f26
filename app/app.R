@@ -95,9 +95,6 @@ ui <- page_sidebar(
 
   # One sidebar for the whole app (sidebar.R); every tab reads its selection
   sidebar = sidebar(sidebar_ui("sidebar"), width = 320),
-
-  # id + values let the sidebar know which tab is open
-  navset_tab(
     id = "tabs",
     nav_panel("Home", value = "home", home_ui("home")),
     nav_panel(
