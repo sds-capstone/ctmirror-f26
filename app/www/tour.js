@@ -95,15 +95,7 @@
       element: function () { return tabLink("about"); },
       popover: {
         title: "About",
-        description: "Where the data comes from, and the difference between 1-year and 5-year estimates.",
-        side: "bottom", align: "start"
-      }
-    },
-    {
-      element: function () { return tabLink("help"); },
-      popover: {
-        title: "Help",
-        description: "Step-by-step instructions and answers to common questions. You can restart this tour from the Help tab anytime.",
+        description: "Where the data comes from, step-by-step instructions, and answers to common questions. You can restart this tour from the About tab anytime.",
         side: "bottom", align: "end"
       }
     }

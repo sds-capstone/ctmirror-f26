@@ -146,7 +146,7 @@ Two reporters had trouble sharing their screens on work laptops, which shortened
 - Find Variables no longer uses "API" or "High Priority" in its interface.
 - Variable names say what they measure: "Median Value (Dollars)" is now "Median Home Value (Dollars)" in the sidebar, chart titles, and downloads.
 
-We also added the About tab, a Help tab, and a click-through tutorial that greets new users, in response to Laura's request for a short guide and Sandy's comment that learning the dashboard "takes some clicking around." We return to the remaining suggestions, such as fuzzy search, in @sec-conclusion.
+We also added an About tab with step-by-step instructions and answers to common questions, and a click-through tutorial that greets new users, in response to Laura's request for a short guide and Sandy's comment that learning the dashboard "takes some clicking around." We return to the remaining suggestions, such as fuzzy search, in @sec-conclusion.
 
 With four participants, these results show where the interface is unclear, not how often each problem occurs. Every reporter also received a tour from a team member immediately before testing, which a reporter opening the dashboard alone would not have. The tutorial now gives new users a shorter version of that tour.
 
@@ -212,7 +212,7 @@ bind_rows(by_beat, total) |>
 
 ### Dashboard Overview 
 
-The dashboard (@fig-dashboard-overview) has a shared sidebar and six tabs: Home, Compare Towns, Find Variables, Data, About, and Help. New visitors are also offered a short tutorial.
+The dashboard (@fig-dashboard-overview) has a shared sidebar and five tabs: Home, Compare Towns, Find Variables, Data, and About. New visitors are also offered a short tutorial.
 
 **Home:** This tab serves the first goal of the project: comparing towns and observing trends. A choropleth map shades each of the 169 towns by its value for the selected variable. Hovering over a town shows the percentage with its count and total, which lets reporters tell a large share of a small town apart from a large share of a large city. Towns whose margin of error exceeds the estimate are shown in gray rather than in color. Beside the map, a summary panel lists the three highest and three lowest towns along with the Connecticut and U.S. values, and links to the full table on the Data tab. Below the map, a line chart plots the same selection statewide from 2005 to 2025, using 1-year estimates.
 
@@ -240,11 +240,9 @@ The dashboard (@fig-dashboard-overview) has a shared sidebar and six tabs: Home,
 
 ![The CT Mirror Census Data Dashboard, showing the Data tab with "Hispanic or Latino Origin" as the variable selected. The table populating the map is displayed, while two more tables corresponding to the statewide and compare town time series are lower on the page, out of view. Note that the user has arranged the towns by descending percentages (darkened downward facing triangle), producing a ranked list of towns by Hispanic or Latino populations.](images/data-tab.png){#fig-data-tab}
 
-**About:** This tab explains what the ACS is, how 1-year and 5-year estimates differ, and which estimates feed each table on the Data tab.
+**About:** This tab explains what the ACS is, how 1-year and 5-year estimates differ, and which estimates feed each table on the Data tab. Below that, it gives step-by-step instructions for each tab and answers frequently asked questions, such as why some towns are gray, why the map and the statewide trend can disagree, and why 2020 is missing from the trend. A button at the top restarts the tutorial.
 
-**Help:** This tab gives step-by-step instructions for each tab and answers frequently asked questions, such as why some towns are gray, why the map and the statewide trend can disagree, and why 2020 is missing from the trend.
-
-**Tutorial:** The first time a reporter opens the dashboard, a pop-up offers a short tour or the option to skip it. The tour has eleven steps. It highlights the beat and variable menus, the map, the summary panel, and the trend chart, then points to each of the other tabs. Each step dims the rest of the page and explains one feature in a sentence or two. The browser remembers that the pop-up was shown, so returning reporters are not asked again, and the tour can be restarted from the Help tab. The tutorial responds to the user testing finding that navigation made sense only once reporters knew where everything was.
+**Tutorial:** The first time a reporter opens the dashboard, a pop-up offers a short tour or the option to skip it. The tour has ten steps. It highlights the beat and variable menus, the map, the summary panel, and the trend chart, then points to each of the other tabs. Each step dims the rest of the page and explains one feature in a sentence or two. The browser remembers that the pop-up was shown, so returning reporters are not asked again, and the tour can be restarted from the About tab. The tutorial responds to the user testing finding that navigation made sense only once reporters knew where everything was.
 
 ### Application 
 

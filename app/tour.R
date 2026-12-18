@@ -27,7 +27,7 @@ tour_ui <- function() {
             class = "modal-body",
             p("Explore U.S. Census data for every town in Connecticut: maps, trends over time, and downloadable tables."),
             p("New here? Take a quick tour of the main features. It takes about a minute."),
-            p(class = "text-muted small mb-0", "You can start the tour anytime from the Help tab.")
+            p(class = "text-muted small mb-0", "You can start the tour anytime from the About tab.")
           ),
           tags$div(
             class = "modal-footer",
