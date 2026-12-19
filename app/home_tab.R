@@ -167,6 +167,7 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
       d <- data |>
         filter(variable %in% codes) |>
         group_by(across(all_of(group))) |>
+        filter(all(codes %in% variable)) |>
         summarise(
           count = sum(estimate), 
           count_moe = moe_sum(moe),
@@ -180,6 +181,7 @@ home_server <- function(id, acs5, acs1, acs5_ts, sel) {
         denoms <- data |>
           filter(variable %in% denom_codes) |>
           group_by(across(all_of(group))) |>
+          filter(all(denom_codes %in% variable)) |>
           summarise(denom = sum(estimate), denom_moe = moe_sum(moe), .groups = "drop")
         d <- d |>
           select(-denom, -denom_moe) |>

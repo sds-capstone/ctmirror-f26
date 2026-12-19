@@ -86,20 +86,16 @@ ct_geo <- tigris::county_subdivisions(state = "CT", year = end_year, cb = TRUE) 
 # Clean output if the API call is successful
 if (nrow(acs5_raw) > 0) {
   clean_acs5 <- acs5_raw |>
-  left_join(dict, by = "variable") |>
+  mutate(year = end_year) |>   # match_codes() needs the year
+  match_codes("acs5") |>       # was left_join(dict, by = "variable")
   mutate(pct = (estimate / summary_est) * 100) |>
   left_join(ct_geo, by = "GEOID") |>
   mutate(town = sub(" town.*", "", NAME)) |>
   select(-NAME) |>
   sf::st_as_sf()
 
-  # Merge data sets
-  acs5_all <- old_acs5 |>
-    filter(!year %in% unique(clean_acs5$year)) |> # no rows added if user called a year we already have
-    bind_rows(clean_acs5)
-
-  # Save merged data
-  saveRDS(acs5_all, "app/data/acs5.rds")
+  # The map shows only the newest 5-year estimates, so replace the old file
+  saveRDS(clean_acs5, "data/acs5.rds")
 } 
 }
 # ###################################################################### ACS 1-year
@@ -132,7 +128,7 @@ acs1_raw <- bind_rows(acs1_list)
 if (nrow(acs1_raw) >0) {
   clean_acs1 <- acs1_raw |>
     select(-NAME) |>
-    left_join(dict, by = "variable") |>
+    match_codes("acs1") |>
     mutate(pct = (estimate / summary_est)*100)
   acs1_all <- old_acs1 |>
     filter(!year %in% unique(clean_acs1$year)) |> 
@@ -212,10 +208,10 @@ clean_acs5_ts <- acs5_ts |>
     # separate out the varying town names
     separate_wider_delim(NAME, delim = "town,", names = c("geo_name", "Region"), too_few = "align_start") |>
     subset(select = -c(GEOID, Region)) |>
-    left_join(dict, by = "variable") |>
+    match_codes("acs5") |>
     mutate(pct = (estimate / summary_est)*100)
 
-saveRDS(clean_acs5_ts, "app/data/acs5_ts.rds")
+saveRDS(clean_acs5_ts, "data/acs5_ts.rds")
 }
 ```
 
@@ -273,7 +269,8 @@ ct_geo <- tigris::county_subdivisions(state = "CT", year = end_year, cb = TRUE) 
 
 # Clean data
 clean_acs5 <- acs5_raw |>
-  left_join(dict, by = "variable") |>
+  mutate(year = end_year) |>   # match_codes() needs the year
+  match_codes("acs5") |>       # was left_join(dict, by = "variable")
   mutate(pct = (estimate / summary_est) * 100) |>
   left_join(ct_geo, by = "GEOID") |>
   mutate(town = sub(" town.*", "", NAME)) |>
@@ -318,7 +315,7 @@ acs1_raw <- bind_rows(acs1_list)
      
 clean_acs1 <- acs1_raw |>
     select(-NAME) |>
-    left_join(dict, by = "variable") |>
+    match_codes("acs1") |>
     mutate(pct = (estimate / summary_est)*100)
 
 saveRDS(clean_acs1, "app/data/acs1.rds")
